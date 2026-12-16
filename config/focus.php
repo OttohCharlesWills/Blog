@@ -8,6 +8,7 @@ return [
         'writing',
         'marketing',
         'business',
+        'electrical',
 
         // Serious / gated
         'public-policy',
