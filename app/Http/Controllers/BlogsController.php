@@ -16,7 +16,7 @@ public function blogsforwelcome()
     // 9 most recent published posts
     $featuredBlogs = Blog::where('status', 'published')
         ->orderBy('published_at', 'desc')
-        ->take(9)
+        ->take(20)
         ->get();
 
     // Topics, with a published-only count from a single grouped query
@@ -47,14 +47,14 @@ public function blogsforwelcome()
         ->where('status', 'published')
         ->where('created_at', '>=', Carbon::now()->subDays(14))
         ->orderByDesc('views_count')
-        ->take(6)
+        ->take(15)
         ->get();
 
     $editorsPicks = Blog::with('user')
         ->where('is_featured', true)
         ->where('status', 'published')
         ->latest()
-        ->take(4)
+        ->take(10)
         ->get();
 
     // ---------- New sections ----------
@@ -72,7 +72,7 @@ public function blogsforwelcome()
         ->where('status', 'published')
         ->whereNotIn('id', $featuredBlogs->pluck('id'))
         ->latest('published_at')
-        ->take(6)
+        ->take(15)
         ->get();
 
     // More to read: everything else, shown as an index list with topic filters
@@ -87,7 +87,7 @@ public function blogsforwelcome()
     $topAuthors = User::withCount(['blogs' => fn ($q) => $q->where('status', 'published')])
         ->having('blogs_count', '>', 0)
         ->orderByDesc('blogs_count')
-        ->take(4)
+        ->take(10)
         ->get();
 
     return view('welcome', compact(
