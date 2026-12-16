@@ -22,13 +22,7 @@
     @endif
 
     <div class="blog-content">
-        @if(is_array($blog->content))
-            @foreach($blog->content as $section)
-                {!! $section !!}
-            @endforeach
-        @else
-            {!! $blog->content !!}
-        @endif
+        {!! $blog->content !!}
     </div>
 
 </div>

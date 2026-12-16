@@ -34,8 +34,9 @@ class Blog extends Model
 
 
     protected $casts = [
-        'content' => 'array',        // auto JSON decode
         'published_at' => 'datetime',
+        'is_featured' => 'boolean',
+        'allow_comments' => 'boolean',
     ];
 
     /**
