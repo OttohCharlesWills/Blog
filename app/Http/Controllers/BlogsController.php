@@ -4,55 +4,103 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class BlogsController extends Controller
 {
     
-    public function blogsforwelcome()
-    {
-        $featuredBlogs = Blog::where('status', 'published')
-            ->orderBy('published_at', 'desc')
-            ->take(9)
-            ->get();
+public function blogsforwelcome()
+{
+    // 9 most recent published posts
+    $featuredBlogs = Blog::where('status', 'published')
+        ->orderBy('published_at', 'desc')
+        ->take(9)
+        ->get();
 
-        $categories = Blog::select('focus')
-            ->where('status', 'published')
-            ->groupBy('focus')
-            ->get()
-            ->map(function($item) {
-                $name = ucfirst($item->focus ?? 'General');
+    // Topics, with a published-only count from a single grouped query
+    $categories = Blog::select('focus')
+        ->selectRaw('COUNT(*) as blogs_count')
+        ->where('status', 'published')
+        ->groupBy('focus')
+        ->get()
+        ->map(function ($item) {
+            $name = ucwords(str_replace('-', ' ', $item->focus ?? 'General'));
 
-                $latest_blog = Blog::where('focus', $item->focus)
-                    ->where('status', 'published')
-                    ->orderByDesc('published_at')
-                    ->first();
+            $latest_blog = Blog::where('focus', $item->focus)
+                ->where('status', 'published')
+                ->orderByDesc('published_at')
+                ->first();
 
-                return (object)[
-                    'name' => $name,
-                    'slug' => Str::slug($name),
-                    'icon' => $this->iconForFocus($item->focus), // method below
-                    'blogs_count' => Blog::where('focus', $item->focus)->count(),
-                    'latest_blog' => $latest_blog,
-                    'preview_text' => null, // optional
-                ];
-            });
+            return (object) [
+                'name'         => $name,
+                'slug'         => Str::slug($name),
+                'icon'         => $this->iconForFocus($item->focus),
+                'blogs_count'  => $item->blogs_count,
+                'latest_blog'  => $latest_blog,
+                'preview_text' => null, // optional
+            ];
+        });
 
-        $trendingBlogs = Blog::where('status', 'published')
+    $trendingBlogs = Blog::with('user')
+        ->where('status', 'published')
         ->where('created_at', '>=', Carbon::now()->subDays(14))
         ->orderByDesc('views_count')
         ->take(6)
         ->get();
 
-        $editorsPicks = Blog::where('is_featured', true)
+    $editorsPicks = Blog::with('user')
+        ->where('is_featured', true)
         ->where('status', 'published')
         ->latest()
         ->take(4)
         ->get();
 
-        return view('welcome', compact('featuredBlogs', 'categories', 'trendingBlogs', 'editorsPicks'));
-    }
+    // ---------- New sections ----------
+
+    // Stats strip
+    $stats = [
+        'articles' => Blog::where('status', 'published')->count(),
+        'writers'  => User::whereHas('blogs', fn ($q) => $q->where('status', 'published'))->count(),
+        'topics'   => $categories->count(),
+        'views'    => Blog::where('status', 'published')->sum('views_count'),
+    ];
+
+    // Latest articles: newest posts that are not already in the Featured grid
+    $latestBlogs = Blog::with('user')
+        ->where('status', 'published')
+        ->whereNotIn('id', $featuredBlogs->pluck('id'))
+        ->latest('published_at')
+        ->take(6)
+        ->get();
+
+    // More to read: everything else, shown as an index list with topic filters
+    $moreBlogs = Blog::with('user')
+        ->where('status', 'published')
+        ->whereNotIn('id', $featuredBlogs->pluck('id')->merge($latestBlogs->pluck('id')))
+        ->latest('published_at')
+        ->take(12)
+        ->get();
+
+    // Meet our writers
+    $topAuthors = User::withCount(['blogs' => fn ($q) => $q->where('status', 'published')])
+        ->having('blogs_count', '>', 0)
+        ->orderByDesc('blogs_count')
+        ->take(4)
+        ->get();
+
+    return view('welcome', compact(
+        'featuredBlogs',
+        'categories',
+        'trendingBlogs',
+        'editorsPicks',
+        'stats',
+        'latestBlogs',
+        'moreBlogs',
+        'topAuthors'
+    ));
+}
 
     // helper for mapping focus to FA icon
     private function iconForFocus($focus)
