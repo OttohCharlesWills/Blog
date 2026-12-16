@@ -11,6 +11,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BlogsController;
 use App\Http\Controllers\Blogger\BloggerDashboardController;
 use App\Http\Controllers\Admin\Activity;
+use App\Http\Controllers\PublicBlogController;
+use App\Http\Controllers\BlogCommentController;
 use App\Http\Controllers\Blogger\BloggerGuidelinesController;
 
 /*
@@ -165,3 +167,17 @@ Route::post('/profile/focus', [ProfileController::class, 'updateFocus'])
 // BLOGGERS GUIDELINES
 
 Route::get('/blogger/guidelines', [BloggerGuidelinesController::class, 'index'])->name('blogger.guidelines.guidelines');
+
+
+// Public single-blog page (uses the blog's slug in the URL)
+Route::get('/blog/{blog:slug}', [PublicBlogController::class, 'show'])->name('blog.show');
+
+// Comments: only logged-in users can post or delete
+Route::middleware('auth')->group(function () {
+    Route::post('/blog/{blog:slug}/comments', [BlogCommentController::class, 'store'])
+        ->middleware('throttle:10,1')   // max 10 comments per minute per user
+        ->name('blog.comments.store');
+
+    Route::delete('/comments/{comment}', [BlogCommentController::class, 'destroy'])
+        ->name('comments.destroy');
+});

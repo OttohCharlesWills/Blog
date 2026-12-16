@@ -116,8 +116,7 @@
                         </div>
 
                         <div class="blog-content">
-                            {{-- TODO: link to your single-post route, e.g. route('blog.show', $blog->slug) --}}
-                            <h3><a href="#">{{ $blog->title }}</a></h3>
+                            <h3><a href="{{ route('blog.show', $blog->slug) }}" target="_blank" rel="noopener">{{ $blog->title }}</a></h3>
 
                             <p>{{ Str::limit($blog->sub_title ?? strip_tags($blog->content), 120) }}</p>
 
@@ -192,7 +191,7 @@
                                 @endif
                             </div>
 
-                            <h3><a href="#">{{ $blog->title }}</a></h3>
+                            <h3><a href="{{ route('blog.show', $blog->slug) }}" target="_blank" rel="noopener">{{ $blog->title }}</a></h3>
                             <p class="author">by {{ $blog->user?->name }}</p>
 
                             <div class="meta">
@@ -231,7 +230,7 @@
 
                         <div class="carousel-content">
                             <span class="carousel-badge">{{ ucwords(str_replace('-', ' ', $post->focus ?? 'General')) }}</span>
-                            <h3>{{ $post->title }}</h3>
+                            <h3><a href="{{ route('blog.show', $post->slug) }}" target="_blank" rel="noopener">{{ $post->title }}</a></h3>
                             <p class="carousel-excerpt">{{ $post->excerpt }}</p>
                             <div class="carousel-meta">By {{ $post->user?->name }} &bull; {{ $post->time_read ?? 5 }} min read</div>
                         </div>
@@ -280,7 +279,7 @@
                         </div>
                         <div class="latest-body">
                             <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->focus ?? 'General')) }}</span>
-                            <h3><a href="#">{{ $blog->title }}</a></h3>
+                            <h3><a href="{{ route('blog.show', $blog->slug) }}" target="_blank" rel="noopener">{{ $blog->title }}</a></h3>
                             <div class="meta">
                                 <span>{{ $blog->user?->name }}</span>
                                 <span><i class="fa-regular fa-calendar"></i>{{ ($blog->published_at ?? $blog->created_at)->format('M d, Y') }}</span>
@@ -361,8 +360,7 @@
                             </div>
 
                             <div class="more-main">
-                                {{-- TODO: link to your single-post route --}}
-                                <h3><a href="#">{{ $blog->title }}</a></h3>
+                                <h3><a href="{{ route('blog.show', $blog->slug) }}" target="_blank" rel="noopener">{{ $blog->title }}</a></h3>
                                 <p>{{ Str::limit($blog->sub_title ?? $blog->excerpt ?? strip_tags($blog->content), 140) }}</p>
                                 <span class="more-author">by {{ $blog->user?->name }}</span>
                             </div>

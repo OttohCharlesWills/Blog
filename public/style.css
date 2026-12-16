@@ -107,8 +107,7 @@ ul { padding: 0; list-style: none; }
     position: sticky;
     top: 0;
     z-index: 50;
-    /* background: rgba(255, 255, 255, .94); */
-    background: rgba(255, 255, 255, 0.418);
+    background: rgba(255, 255, 255, .94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
 }
@@ -684,3 +683,26 @@ ul { padding: 0; list-style: none; }
     html { scroll-behavior: auto; }
     * { transition: none !important; }
 }
+
+/* ---------- Whole-card click targets (title link stretches over the card) ---------- */
+.blog-card, .latest-item, .more-row { position: relative; }
+.blog-content h3 a::after,
+.trend-body h3 a::after,
+.latest-body h3 a::after,
+.more-main h3 a::after,
+.carousel-content h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+.blog-content h3 a:focus-visible,
+.trend-body h3 a:focus-visible,
+.latest-body h3 a:focus-visible,
+.more-main h3 a:focus-visible,
+.carousel-content h3 a:focus-visible { outline: none; }
+.blog-content h3 a:focus-visible::after,
+.trend-body h3 a:focus-visible::after,
+.latest-body h3 a:focus-visible::after,
+.more-main h3 a:focus-visible::after,
+.carousel-content h3 a:focus-visible::after { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 10px; }
+.carousel-content h3 a:hover { color: var(--amber); }

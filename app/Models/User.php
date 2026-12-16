@@ -37,4 +37,9 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ implement i
     {
         return $this->hasMany(Blog::class);
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }
