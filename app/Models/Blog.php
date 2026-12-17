@@ -64,4 +64,9 @@ class Blog extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function getTopicAttribute()
+    {
+        return $this->focus ?: ($this->user?->focus ?: 'General');
+    }
 }

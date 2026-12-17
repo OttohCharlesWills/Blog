@@ -13,7 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 
-    <!-- Page styles (all CSS lives in public/css/welcome.css) -->
+    <!-- Page styles -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -71,7 +71,7 @@
         </div>
     </section>
 
-    {{-- ================= STATS (new) ================= --}}
+    {{-- ================= STATS ================= --}}
     @if(!empty($stats))
     <section class="stats-band">
         <div class="wrap">
@@ -112,7 +112,7 @@
                             @if($blog->cover_image)
                                 <img src="{{ asset($blog->cover_image) }}" alt="{{ $blog->title }}" loading="lazy">
                             @endif
-                            <span class="chip">{{ ucwords(str_replace('-', ' ', $blog->focus ?? 'General')) }}</span>
+                            <span class="chip">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
                         </div>
 
                         <div class="blog-content">
@@ -185,7 +185,7 @@
 
                         <div class="trend-body">
                             <div class="trend-tags">
-                                <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->focus ?? 'General')) }}</span>
+                                <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
                                 @if($blog->views_count > 100)
                                     <span class="hot-badge"><i class="fa-solid fa-arrow-trend-up"></i> Hot</span>
                                 @endif
@@ -229,7 +229,7 @@
                         <div class="carousel-overlay"></div>
 
                         <div class="carousel-content">
-                            <span class="carousel-badge">{{ ucwords(str_replace('-', ' ', $post->focus ?? 'General')) }}</span>
+                            <span class="carousel-badge">{{ ucwords(str_replace('-', ' ', $post->topic)) }}</span>
                             <h3><a href="{{ route('blog.show', $post->slug) }}" target="_blank" rel="noopener">{{ $post->title }}</a></h3>
                             <p class="carousel-excerpt">{{ $post->excerpt }}</p>
                             <div class="carousel-meta">By {{ $post->user?->name }} &bull; {{ $post->time_read ?? 5 }} min read</div>
@@ -256,7 +256,7 @@
     </section>
     @endif
 
-    {{-- ================= LATEST ARTICLES (new) ================= --}}
+    {{-- ================= LATEST ARTICLES ================= --}}
     @if(!empty($latestBlogs) && count($latestBlogs))
     <section class="sec">
         <div class="wrap">
@@ -278,7 +278,7 @@
                             @endif
                         </div>
                         <div class="latest-body">
-                            <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->focus ?? 'General')) }}</span>
+                            <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
                             <h3><a href="{{ route('blog.show', $blog->slug) }}" target="_blank" rel="noopener">{{ $blog->title }}</a></h3>
                             <div class="meta">
                                 <span>{{ $blog->user?->name }}</span>
@@ -292,7 +292,7 @@
     </section>
     @endif
 
-    {{-- ================= CONTRIBUTORS (new) ================= --}}
+    {{-- ================= CONTRIBUTORS ================= --}}
     @if(!empty($topAuthors) && count($topAuthors))
     <section class="sec sec-paper">
         <div class="wrap">
@@ -317,10 +317,10 @@
     </section>
     @endif
 
-    {{-- ================= MORE TO READ (new) ================= --}}
+    {{-- ================= MORE TO READ ================= --}}
     @if(!empty($moreBlogs) && count($moreBlogs))
     @php
-        $moreTopics = $moreBlogs->pluck('focus')->filter()->unique()->values();
+        $moreTopics = $moreBlogs->pluck('topic')->filter()->unique()->values();
     @endphp
     <section class="sec" x-data="{ filter: 'all' }">
         <div class="wrap">
@@ -353,7 +353,7 @@
                     @foreach($moreBlogs as $blog)
                         @php $when = $blog->published_at ?? $blog->created_at; @endphp
                         <article class="more-row"
-                                 x-show="filter === 'all' || filter === '{{ Str::slug($blog->focus ?? 'general') }}'">
+                                 x-show="filter === 'all' || filter === '{{ Str::slug($blog->topic) }}'">
                             <div class="more-date">
                                 <span class="more-day">{{ $when->format('d') }}</span>
                                 <span class="more-month">{{ $when->format('M Y') }}</span>
@@ -366,7 +366,7 @@
                             </div>
 
                             <div class="more-side">
-                                <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->focus ?? 'General')) }}</span>
+                                <span class="tag">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
                                 <span class="more-read"><i class="fa-regular fa-clock"></i>{{ $blog->time_read ?? 5 }} min read</span>
                             </div>
                         </article>
@@ -377,7 +377,7 @@
     </section>
     @endif
 
-    {{-- ================= WRITE FOR US (new) ================= --}}
+    {{-- ================= WRITE FOR US ================= --}}
     <section class="sec write">
         <div class="wrap write-grid">
             <div>
@@ -415,7 +415,7 @@
         </div>
     </section>
 
-    {{-- ================= NEWSLETTER (new) ================= --}}
+    {{-- ================= NEWSLETTER ================= --}}
     <section class="sec sec-paper" id="newsletter">
         <div class="wrap">
             <div class="news">
@@ -437,7 +437,7 @@
         </div>
     </section>
 
-    {{-- ================= FOOTER (new) ================= --}}
+    {{-- ================= FOOTER ================= --}}
     <footer class="footer">
         <div class="wrap">
             <div class="footer-grid">

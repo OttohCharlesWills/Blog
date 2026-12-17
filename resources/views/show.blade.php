@@ -5,16 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Styles: shared site styles first, then blog page styles -->
-    <!-- Styles: shared site styles first, then blog page styles -->
     <link rel="stylesheet" href="{{ asset('style.css') }}">
     <link rel="stylesheet" href="{{ asset('blog.css') }}">
 
     @php
-        $topic    = ucwords(str_replace('-', ' ', $blog->focus ?? 'General'));
+        $topic     = ucwords(str_replace('-', ' ', $blog->topic));
         $pageTitle = $blog->meta_title ?: $blog->title;
-        $when     = $blog->published_at ?? $blog->created_at;
-        $shareUrl = urlencode(url()->current());
+        $when      = $blog->published_at ?? $blog->created_at;
+        $shareUrl  = urlencode(url()->current());
         $shareText = urlencode($blog->title);
+
+        // ---- Article body ----
+        // 1) remove WordPress/Gutenberg comment markers like <!-- wp:paragraph -->
+        $body = preg_replace('/<!--.*?-->/s', '', $content ?? '');
+
+        // 2) old WordPress posts have no <p> tags (just blank lines between paragraphs),
+        //    so wrap them. Posts that already contain block tags are left untouched.
+        if (! preg_match('/<(p|h[1-6]|ul|ol|li|blockquote|table|pre|figure|div)\b/i', $body)) {
+            $body = collect(preg_split('/\R{2,}/', trim($body)))
+                ->filter()
+                ->map(fn ($para) => '<p>' . nl2br(trim($para)) . '</p>')
+                ->implode("\n");
+        }
     @endphp
 
     <title>{{ $pageTitle }} | Equipment</title>
@@ -33,6 +45,36 @@
     <link href="https://fonts.bunny.net/css?family=barlow:400,500,600,700|barlow-semi-condensed:600,700" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 
+    {{-- Article body typography. Restores paragraphs, headings, lists etc. that a CSS reset may strip. --}}
+    <style>
+        .prose { line-height: 1.8; font-size: 1.05rem; overflow-wrap: anywhere; }
+        .prose > *:first-child { margin-top: 0; }
+        .prose p { margin: 0 0 1.25em; }
+        .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+            line-height: 1.25; margin: 1.8em 0 .6em; font-weight: 700;
+        }
+        .prose h1 { font-size: 2rem; }
+        .prose h2 { font-size: 1.6rem; }
+        .prose h3 { font-size: 1.3rem; }
+        .prose h4 { font-size: 1.1rem; }
+        .prose ul, .prose ol { margin: 0 0 1.25em; padding-left: 1.6em; }
+        .prose ul { list-style: disc; }
+        .prose ol { list-style: decimal; }
+        .prose li { margin: .35em 0; }
+        .prose li > ul, .prose li > ol { margin: .35em 0 0; }
+        .prose a { color: inherit; text-decoration: underline; }
+        .prose strong, .prose b { font-weight: 700; }
+        .prose em, .prose i { font-style: italic; }
+        .prose img, .prose video, .prose iframe { max-width: 100%; height: auto; border-radius: 6px; margin: 1em 0; }
+        .prose figure { margin: 1.5em 0; }
+        .prose figcaption { font-size: .9em; opacity: .7; text-align: center; margin-top: .4em; }
+        .prose blockquote { margin: 1.5em 0; padding: .2em 1.1em; border-left: 4px solid currentColor; opacity: .85; }
+        .prose pre { background: rgba(0,0,0,.06); padding: 1em; border-radius: 6px; overflow-x: auto; margin: 0 0 1.25em; }
+        .prose code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+        .prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.25em; display: block; overflow-x: auto; }
+        .prose th, .prose td { border: 1px solid rgba(0,0,0,.15); padding: .55em .75em; text-align: left; }
+        .prose hr { border: 0; border-top: 1px solid rgba(0,0,0,.15); margin: 2em 0; }
+    </style>
 </head>
 <body>
 
@@ -76,7 +118,7 @@
             @endif
 
             {{-- Article body --}}
-            <div class="prose">{!! $content !!}</div>
+            <div class="prose">{!! $body !!}</div>
 
             @if(count($tags))
                 <ul class="post-tags" aria-label="Tags">
@@ -213,7 +255,7 @@
                                 @if($item->cover_image)
                                     <img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" loading="lazy">
                                 @endif
-                                <span class="chip">{{ ucwords(str_replace('-', ' ', $item->focus ?? 'General')) }}</span>
+                                <span class="chip">{{ ucwords(str_replace('-', ' ', $item->topic)) }}</span>
                             </div>
                             <div class="blog-content">
                                 <h3><a href="{{ route('blog.show', $item->slug) }}">{{ $item->title }}</a></h3>
