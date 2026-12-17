@@ -29,12 +29,13 @@
     </form>
 </div>
 
-{{-- TinyMCE --}}
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.key') }}/tinymce/8/tinymce.min.js" referrerpolicy="origin"></script>
 
+<!-- Place the first <script> tag in your HTML's <head> -->
+<script src="https://cdn.tiny.cloud/1/fdsmlygmz34efrketi27xur8ua9ezjbbhrwd039hqjathsnc/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+
+<!-- Place the following <script> and <textarea> tags your HTML's <body> -->
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-    tinymce.init({
+  tinymce.init({
         selector: '#content',
         height: 500,
         menubar: true,
@@ -53,6 +54,8 @@
             });
         }
     });
-});
 </script>
+<textarea>
+  Welcome to TinyMCE!
+</textarea>
 @endsection
