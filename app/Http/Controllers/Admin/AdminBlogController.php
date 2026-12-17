@@ -11,34 +11,55 @@ use App\Mail\BlogRevokedMail;
 
 class AdminBlogController extends Controller
 {
-    // LIST ALL BLOGS
-    public function index()
+    // LIST ALL BLOGS (search + status filter + pagination)
+    public function index(Request $request)
     {
-        $blogs = Blog::with('user')->latest()->get();
-        return view('admin.blogs.index', compact('blogs'));
+        $q      = trim((string) $request->query('q', ''));
+        $status = $request->query('status');
+
+        $blogs = Blog::with('user')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('title', 'like', "%{$q}%")
+                      ->orWhereHas('user', function ($u) use ($q) {
+                          $u->where('name', 'like', "%{$q}%")
+                            ->orWhere('email', 'like', "%{$q}%");
+                      });
+                });
+            })
+            ->when(
+                in_array($status, ['draft', 'pending', 'published', 'revoked'], true),
+                fn ($query) => $query->where('status', $status)
+            )
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.blogs.index', compact('blogs', 'q', 'status'));
     }
 
     public function approve(Blog $blog)
-{
-    $blog->update(['status' => 'published']);
+    {
+        $blog->update(['status' => 'published']);
 
-    Activity::log(
-        "Blog approved",
-        "Admin approved blog: {$blog->title}"
-    );
+        Activity::log(
+            "Blog approved",
+            "Admin approved blog: {$blog->title}"
+        );
 
-    return back()->with('success', 'Blog approved');
-}
+        return back()->with('success', 'Blog approved');
+    }
 
     public function pending()
-{
-    $blogs = Blog::where('status', ['pending', 'revoked'])
-        ->with('user')
-        ->latest()
-        ->get();
+    {
+        // whereIn: the old where('status', [array]) does not work
+        $blogs = Blog::whereIn('status', ['pending', 'revoked'])
+            ->with('user')
+            ->latest()
+            ->get();
 
-    return view('admin.blogs.pending', compact('blogs'));
-}
+        return view('admin.blogs.pending', compact('blogs'));
+    }
 
     // SHOW REVOKE FORM
     public function revokeForm(Blog $blog)
@@ -58,7 +79,7 @@ class AdminBlogController extends Controller
         ]);
 
         Mail::to($blog->user->email)
-        ->send(new BlogRevokedMail($blog, $request->reason));
+            ->send(new BlogRevokedMail($blog, $request->reason));
 
         Activity::log(
             'Blog revoked',

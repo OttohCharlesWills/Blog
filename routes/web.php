@@ -74,8 +74,8 @@ Route::middleware(['auth'])
         Route::post('/blogs/{blog}/revoke/send', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
 
         Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
-        Route::get('blogs/{blog}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
-        Route::put('blogs/{blog}', [BlogController::class, 'update'])->name('blogs.update');
+                Route::get('blogs/{blog}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
+        Route::put('blogs/{blog}', [AdminBlogController::class, 'update'])->name('blogs.update');
 
         Route::get('/blogs/{blog}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
         Route::put('/blogs/{blog}', [BlogController::class, 'update'])->name('blogs.update');

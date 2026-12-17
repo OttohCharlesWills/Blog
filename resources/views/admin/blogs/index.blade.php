@@ -116,6 +116,8 @@
         </tbody>
     </table>
 
-    {{ $blogs->links() }}
+    @if(method_exists($blogs, 'links'))
+        {{ $blogs->links() }}
+    @endif
 </div>
 @endsection
