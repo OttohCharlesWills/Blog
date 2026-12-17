@@ -162,7 +162,7 @@ class BloggerController extends Controller
         );
 
         return redirect()
-            ->route('bloggers.index')
+            ->route('bloggers.blogs.index')
             ->with('success', 'Blog updated and sent for review ✨');
     }
 
