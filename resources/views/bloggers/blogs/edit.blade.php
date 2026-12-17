@@ -55,7 +55,4 @@
         }
     });
 </script>
-<textarea>
-  Welcome to TinyMCE!
-</textarea>
 @endsection
