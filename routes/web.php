@@ -56,6 +56,7 @@ Route::middleware(['auth'])
 Route::get('/about', function () {
     return view('about', [
         'topic' => '',
+        'q' => '',
     ]);
 })->name('about');
 
