@@ -57,6 +57,9 @@ Route::get('/about', function () {
     return view('about', [
         'topic' => '',
         'q' => '',
+        'topics' => '',
+        'blogs' => '',
+        'popular' => '',
     ]);
 })->name('about');
 
