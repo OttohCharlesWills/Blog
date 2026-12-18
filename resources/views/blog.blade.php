@@ -16,8 +16,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 
     <style>
-        .page-head { padding: 56px 0 28px; }
-        .page-head h1 { margin: 0 0 8px; font-size: 2.2rem; line-height: 1.15; }
+        main { min-height: 75vh; }
+        .page-head { padding: 88px 0 44px; }
+        .page-head h1 { margin: 0 0 10px; font-size: 2.8rem; line-height: 1.12; }
         .page-head p  { margin: 0; opacity: .75; }
 
         .blog-search { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 0; }
@@ -79,9 +80,49 @@
             </div>
         </section>
 
-        {{-- ================= RESULTS ================= --}}
+        {{-- ================= MOST READ (shown only on the unfiltered first page) --}}
+        @if(isset($popular) && $popular->count())
         <section class="sec">
             <div class="wrap">
+                <div class="sec-head">
+                    <h2>Most read</h2>
+                    <p>What other readers are opening the most.</p>
+                </div>
+
+                <div class="card-grid">
+                    @foreach($popular as $blog)
+                        <article class="blog-card">
+                            <div class="blog-image">
+                                @if($blog->cover_image)
+                                    <img src="{{ asset($blog->cover_image) }}" alt="{{ $blog->title }}" loading="lazy">
+                                @endif
+                                <span class="chip">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
+                            </div>
+                            <div class="blog-content">
+                                <h3><a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a></h3>
+                                <p>{{ Str::limit($blog->sub_title ?? $blog->excerpt ?? strip_tags($blog->content), 120) }}</p>
+                                <div class="meta">
+                                    <span><i class="fa-solid fa-eye"></i>{{ number_format($blog->views_count ?? 0) }}</span>
+                                    <span><i class="fa-regular fa-clock"></i>{{ $blog->time_read ?? 5 }} min read</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        @endif
+
+        {{-- ================= RESULTS ================= --}}
+        <section class="sec {{ isset($popular) && $popular->count() ? 'sec-paper' : '' }}">
+            <div class="wrap">
+
+                @if(isset($popular) && $popular->count())
+                    <div class="sec-head">
+                        <h2>All articles</h2>
+                        <p>Everything we have published, newest first.</p>
+                    </div>
+                @endif
 
                 <p class="results-note">
                     {{ number_format($blogs->total()) }} {{ Str::plural('article', $blogs->total()) }}
