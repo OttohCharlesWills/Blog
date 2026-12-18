@@ -49,6 +49,38 @@
     @include('partials.site-nav')
 
     <main>
+        
+
+        {{-- ================= PAGE HEADER + SEARCH ================= --}}
+        <section class="sec sec-paper page-head">
+            <div class="wrap">
+                <h1>All articles</h1>
+                <p>Maintenance guides, service checklists and repair notes from our writers.</p>
+
+                <form method="GET" action="{{ route('blog.index') }}" class="blog-search" role="search">
+                    @if($topic !== '')
+                        <input type="hidden" name="topic" value="{{ $topic }}">
+                    @endif
+                    <input type="text" name="q" value="{{ $q }}" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
+                    <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                </form>
+
+                @if($topics->count())
+                    <div class="topic-bar" role="group" aria-label="Filter by topic">
+                        <a href="{{ route('blog.index', array_filter(['q' => $q])) }}"
+                           class="filter-pill {{ $topic === '' ? 'is-active' : '' }}">All</a>
+
+                        @foreach($topics as $t)
+                            <a href="{{ route('blog.index', array_filter(['q' => $q, 'topic' => $t])) }}"
+                               class="filter-pill {{ $topic === $t ? 'is-active' : '' }}">
+                                {{ ucwords(str_replace('-', ' ', $t)) }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
         @if(isset($popular) && $popular->count())
         <section class="sec">
             <div class="wrap">
@@ -80,36 +112,6 @@
             </div>
         </section>
         @endif
-
-        {{-- ================= PAGE HEADER + SEARCH ================= --}}
-        <section class="sec sec-paper page-head">
-            <div class="wrap">
-                <h1>All articles</h1>
-                <p>Maintenance guides, service checklists and repair notes from our writers.</p>
-
-                <form method="GET" action="{{ route('blog.index') }}" class="blog-search" role="search">
-                    @if($topic !== '')
-                        <input type="hidden" name="topic" value="{{ $topic }}">
-                    @endif
-                    <input type="text" name="q" value="{{ $q }}" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
-                    <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-                </form>
-
-                @if($topics->count())
-                    <div class="topic-bar" role="group" aria-label="Filter by topic">
-                        <a href="{{ route('blog.index', array_filter(['q' => $q])) }}"
-                           class="filter-pill {{ $topic === '' ? 'is-active' : '' }}">All</a>
-
-                        @foreach($topics as $t)
-                            <a href="{{ route('blog.index', array_filter(['q' => $q, 'topic' => $t])) }}"
-                               class="filter-pill {{ $topic === $t ? 'is-active' : '' }}">
-                                {{ ucwords(str_replace('-', ' ', $t)) }}
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </section>
 
         {{-- ================= RESULTS ================= --}}
         <section class="sec">
