@@ -35,6 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/home', [BloggerDashboardController::class, 'dashboard'])->name('home');
 });
 
+Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
 
 
 // ROUTES FOR GOOGLE CONTROLLER

@@ -7,6 +7,44 @@ use Illuminate\Support\Str;
 
 class PublicBlogController extends Controller
 {
+    public function index(Request $request)
+    {
+        $q     = trim((string) $request->query('q', ''));
+        $topic = trim((string) $request->query('topic', ''));
+
+        $blogs = Blog::with('user')
+            ->where('status', 'published')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('title', 'like', "%{$q}%")
+                    ->orWhere('sub_title', 'like', "%{$q}%")
+                    ->orWhere('content', 'like', "%{$q}%");
+                });
+            })
+            ->when($topic !== '', function ($query) use ($topic) {
+                $query->where(function ($w) use ($topic) {
+                    $w->where('focus', $topic)
+                    ->orWhere(function ($x) use ($topic) {
+                        $x->where(fn ($e) => $e->whereNull('focus')->orWhere('focus', ''))
+                            ->whereHas('user', fn ($u) => $u->where('focus', $topic));
+                    });
+                });
+            })
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->paginate(12)
+            ->withQueryString();
+
+        $topics = Blog::with('user:id,focus')
+            ->where('status', 'published')
+            ->get(['id', 'user_id', 'focus'])
+            ->map(fn ($b) => $b->topic)
+            ->reject(fn ($t) => $t === 'General')
+            ->unique()->sort()->values();
+
+        return view('blog', compact('blogs', 'topics', 'q', 'topic'));
+    }
+
+
     public function show(Blog $blog)
     {
         $isOwner = auth()->check() && auth()->id() === $blog->user_id;

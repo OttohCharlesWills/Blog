@@ -28,7 +28,7 @@
             </div>
 
             <nav class="nav-links">
-                <a href="#featured">Blog</a>
+                <a href="{{ route('blog.index') }}">Blog</a>
                 <a href="#topics">Topics</a>
                 <a href="{{ route('about') }}">About</a>
             </nav>
