@@ -16,9 +16,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 
     <style>
-        main { min-height: 75vh; }
-        .page-head { padding: 88px 0 44px; }
-        .page-head h1 { margin: 0 0 10px; font-size: 2.8rem; line-height: 1.12; }
+        .page-head { padding: 56px 0 28px; }
+        .page-head h1 { margin: 0 0 8px; font-size: 2.2rem; line-height: 1.15; }
         .page-head p  { margin: 0; opacity: .75; }
 
         .blog-search { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 0; }
@@ -50,37 +49,6 @@
     @include('partials.site-nav')
 
     <main>
-        {{-- ================= PAGE HEADER + SEARCH ================= --}}
-        <section class="sec sec-paper page-head">
-            <div class="wrap">
-                <h1>All articles</h1>
-                <p>Maintenance guides, service checklists and repair notes from our writers.</p>
-
-                <form method="GET" action="{{ route('blog.index') }}" class="blog-search" role="search">
-                    @if($topic !== '')
-                        <input type="hidden" name="topic" value="{{ $topic }}">
-                    @endif
-                    <input type="text" name="q" value="{{ $q }}" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
-                    <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-                </form>
-
-                @if($topics->count())
-                    <div class="topic-bar" role="group" aria-label="Filter by topic">
-                        <a href="{{ route('blog.index', array_filter(['q' => $q])) }}"
-                           class="filter-pill {{ $topic === '' ? 'is-active' : '' }}">All</a>
-
-                        @foreach($topics as $t)
-                            <a href="{{ route('blog.index', array_filter(['q' => $q, 'topic' => $t])) }}"
-                               class="filter-pill {{ $topic === $t ? 'is-active' : '' }}">
-                                {{ ucwords(str_replace('-', ' ', $t)) }}
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </section>
-
-        {{-- ================= MOST READ (shown only on the unfiltered first page) --}}
         @if(isset($popular) && $popular->count())
         <section class="sec">
             <div class="wrap">
@@ -113,16 +81,39 @@
         </section>
         @endif
 
-        {{-- ================= RESULTS ================= --}}
-        <section class="sec {{ isset($popular) && $popular->count() ? 'sec-paper' : '' }}">
+        {{-- ================= PAGE HEADER + SEARCH ================= --}}
+        <section class="sec sec-paper page-head">
             <div class="wrap">
+                <h1>All articles</h1>
+                <p>Maintenance guides, service checklists and repair notes from our writers.</p>
 
-                @if(isset($popular) && $popular->count())
-                    <div class="sec-head">
-                        <h2>All articles</h2>
-                        <p>Everything we have published, newest first.</p>
+                <form method="GET" action="{{ route('blog.index') }}" class="blog-search" role="search">
+                    @if($topic !== '')
+                        <input type="hidden" name="topic" value="{{ $topic }}">
+                    @endif
+                    <input type="text" name="q" value="{{ $q }}" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
+                    <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                </form>
+
+                @if($topics->count())
+                    <div class="topic-bar" role="group" aria-label="Filter by topic">
+                        <a href="{{ route('blog.index', array_filter(['q' => $q])) }}"
+                           class="filter-pill {{ $topic === '' ? 'is-active' : '' }}">All</a>
+
+                        @foreach($topics as $t)
+                            <a href="{{ route('blog.index', array_filter(['q' => $q, 'topic' => $t])) }}"
+                               class="filter-pill {{ $topic === $t ? 'is-active' : '' }}">
+                                {{ ucwords(str_replace('-', ' ', $t)) }}
+                            </a>
+                        @endforeach
                     </div>
                 @endif
+            </div>
+        </section>
+
+        {{-- ================= RESULTS ================= --}}
+        <section class="sec">
+            <div class="wrap">
 
                 <p class="results-note">
                     {{ number_format($blogs->total()) }} {{ Str::plural('article', $blogs->total()) }}
