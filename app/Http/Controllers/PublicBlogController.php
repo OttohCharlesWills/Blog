@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 
 class PublicBlogController extends Controller
 {
@@ -31,7 +32,7 @@ class PublicBlogController extends Controller
                 });
             })
             ->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->paginate(12)
+            ->paginate(24)
             ->withQueryString();
 
         $topics = Blog::with('user:id,focus')
@@ -41,7 +42,16 @@ class PublicBlogController extends Controller
             ->reject(fn ($t) => $t === 'General')
             ->unique()->sort()->values();
 
-        return view('blog', compact('blogs', 'topics', 'q', 'topic'));
+        $popular = null;
+            if ($q === '' && $topic === '' && $request->query('page', 1) == 1) {
+                $popular = Blog::with('user')
+                    ->where('status', 'published')
+                    ->orderByDesc('views_count')
+                    ->take(3)
+                    ->get();
+            }
+
+        return view('blog', compact('blogs', 'topics', 'q', 'topic', 'popular'));
     }
 
 

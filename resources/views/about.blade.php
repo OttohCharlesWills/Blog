@@ -2,375 +2,192 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>About - BlogSite</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="Browse every maintenance, servicing and repair guide on Equipment.">
 
-    {{-- Google Font --}}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>All articles | Equipment</title>
 
-        <!-- Fonts -->
-    <link href="https://fonts.bunny.net/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Shared site styles -->
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <!-- Fonts & icons -->
+    <link href="https://fonts.bunny.net/css?family=barlow:400,500,600,700|barlow-semi-condensed:600,700" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
-    
-
-    {{-- Bootstrap 5 --}}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="style.css">
 
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b0f19;
-            color: #fff;
+        main { min-height: 75vh; }
+        .page-head { padding: 88px 0 44px; }
+        .page-head h1 { margin: 0 0 10px; font-size: 2.8rem; line-height: 1.12; }
+        .page-head p  { margin: 0; opacity: .75; }
+
+        .blog-search { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 0; }
+        .blog-search input[type="text"] {
+            flex: 1 1 280px; padding: 12px 14px; border: 1px solid rgba(0,0,0,.18);
+            border-radius: 8px; font: inherit; background: #fff;
         }
 
+        .topic-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 8px; }
+        .topic-bar a.filter-pill { display: inline-block; text-decoration: none; }
 
-        .hero {
-            height: 520px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #fff;
-            background:
-                linear-gradient(135deg, rgba(37,99,235,0.65), rgba(147,51,234,0.65)),
-                url('https://images.unsplash.com/photo-1492724441997-5dc865305da7') center/cover no-repeat;
-        }
+        .results-note { margin: 18px 0 22px; opacity: .75; font-size: .95rem; }
+        .results-note a { text-decoration: underline; color: inherit; }
 
-        .hero h1 {
-            font-size: 60px;
-            font-weight: 800;
-            margin-bottom: 20px;
-        }
+        .empty-box { text-align: center; padding: 64px 16px; opacity: .85; }
+        .empty-box h3 { margin: 0 0 8px; }
 
-        .hero p {
-            font-size: 20px;
-            max-width: 700px;
-            margin: auto;
+        .pager { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 40px 0 8px; flex-wrap: wrap; }
+        .pager a, .pager .is-off {
+            padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(0,0,0,.18);
+            text-decoration: none; color: inherit; font-weight: 600;
         }
-
-        .section-title {
-            font-size: 40px;
-            font-weight: 700;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background-color: #111827;
-            border-radius: 16px;
-            padding: 40px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-8px);
-        }
-
-        .stat-number {
-            font-size: 40px;
-            font-weight: 800;
-        }
-
-        .author-card {
-            background-color: #111827;
-            border-radius: 16px;
-            overflow: hidden;
-            transition: 0.3s;
-        }
-
-        .author-card:hover {
-            transform: translateY(-10px);
-        }
-
-        .author-card img {
-            width: 100%;
-            height: 260px;
-            object-fit: cover;
-        }
-
-        .testimonial-card {
-            background-color: #111827;
-            padding: 30px;
-            border-radius: 16px;
-            height: 100%;
-        }
-
-        .cta {
-            background: linear-gradient(135deg, #2563eb, #9333ea);
-            padding: 100px 20px;
-            text-align: center;
-        }
-
-        .btn-custom {
-            background-color: #fff;
-            color: #000;
-            font-weight: 600;
-            padding: 12px 30px;
-            border-radius: 12px;
-        }
-
-        footer {
-            background-color: #0b0f19;
-            padding: 40px 0;
-            text-align: center;
-            color: #aaa;
-        }
-
-        .lead{
-            letter-spacing: 1.3px;
-        }
-        .text {
-            max-width: 100%;
-            margin: auto;
-
-            letter-spacing: 1.5px;
-        }
-
-        .text-readers{
-            color: #155dfc;
-        }
-
-        .text-color{
-            color: #9810fa;
-        }
-
-        .text-writers{
-            color: #e60076;
-        }
-
-        .border-row{
-            border: 1px solid rgba(128, 128, 128, 0.226);
-        }
-    </style>
-    <style>
-
-        .twinkle {
-            position: relative;
-        }
-
-        @keyframes blink {
-            0%,100% { opacity: 0.2; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.2); }
-        }
-
-        .icon-div{
-            padding: .6rem .8rem;
-            margin-right: .7rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #2564eb38, #9233ea41);
-            border-radius: 15px;
-        }
-
-        .text-center{
-            display: flex;
-            justify-content: center
-        }
-
-        .fa-heart{
-            background: white;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-            font-size: 25px;
-        }
-
-        
-        .icon-div2{
-            padding: .6rem .8rem;
-            margin-right: .7rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #9810fa4b, #e6007756);
-            border-radius: 15px;
-        }
-        
-        .fa-users{
-            background: #9810fa;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-            font-size: 20px;
-        }
-
-        
-        
-        .icon-div3{
-            padding: .6rem .8rem;
-            margin-right: .7rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #e6007749, #e6007749);
-            border-radius: 15px;
-        }
-        
-        .fa-star{
-            background: #e60076;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            filter: drop-shadow(0 0 6px rgba(147, 51, 234, 0.6));
-            font-size: 22px;
-        }
-
-        .quote-icon {
-            font-size: 40px;
-            color: #3b82f6; /* blue */
-            margin-bottom: 20px;
-        }
-
-        .test-faint{
-            color: rgba(255, 255, 255, 0.349);
-        }
+        .pager .is-off { opacity: .4; cursor: default; }
+        .pager a:hover { background: rgba(0,0,0,.05); }
     </style>
 </head>
 <body>
 
-{{-- NAVBAR --}}
-<header class="navbar">
-        <div class="logo"><a href="{{ route('welcome') }}">LOGO</a></div>
+    @include('partials.site-nav')
 
-        <nav class="nav-links">
-            <a href="#">Blog</a>
-            <a href="#">Topics</a>
-            <a href="{{ route('about') }}">About</a>
-        </nav>
+    <main>
+        {{-- ================= PAGE HEADER + SEARCH ================= --}}
+        <section class="sec sec-paper page-head">
+            <div class="wrap">
+                <h1>All articles</h1>
+                <p>Maintenance guides, service checklists and repair notes from our writers.</p>
 
-        @if (Route::has('login'))
-            <div class="auth-links">
-                @auth
-                    <a href="{{ url('/home') }}">Home</a>
-                @else
-                    <a href="{{ route('login') }}">Log in</a>
-
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="subscribe-btn">Register</a>
+                <form method="GET" action="{{ route('blog.index') }}" class="blog-search" role="search">
+                    @if($topic !== '')
+                        <input type="hidden" name="topic" value="{{ $topic }}">
                     @endif
-                @endauth
-            </div>
-        @endif
-    </header>
+                    <input type="text" name="q" value="{{ $q }}" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
+                    <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                </form>
 
-{{-- HERO --}}
-<section class="hero">
-    <div>
-        <h1>Our Story Begins Here</h1>
-        <p>We built this platform to give writers a voice and readers meaningful content without barriers.</p>
-    </div>
-</section>
+                @if($topics->count())
+                    <div class="topic-bar" role="group" aria-label="Filter by topic">
+                        <a href="{{ route('blog.index', array_filter(['q' => $q])) }}"
+                           class="filter-pill {{ $topic === '' ? 'is-active' : '' }}">All</a>
 
-{{-- OUR STORY --}}
-<section class="py-5">
-    <div class="container">
-        <h2 class="section-title text-center"><div class="icon-div"><i class="fa-regular fa-heart gradient-icon"></i></div> Our Story</h2>
-        <p class="lead">
-            Founded in 2020, BlogSite started with a simple mission: to create a space where meaningful stories
-            could be shared, discovered, and celebrated.What began as a small passion project has grown into a thriving community of writers, creators, and readers from around the world.
-        </p>
-        <p class="text">
-            We believe in the power of words to inspire, educate, and connect people. Every day, our team works tirelessly to curate and create content that matters—stories that spark curiosity, challenge perspectives, and celebrate the diverse experiences that make us human.
-        </p><br>
-        <p class="text">
-            Today, BlogSite serves over 500,000 monthly readers and features contributions from talented writers across multiple continents. But our core values remain unchanged: authenticity, quality, and community.
-        </p>
-
-        <div class="row mt-5">
-            <div class="col-md-4 mb-4">
-                <div class="stat-card border-row">
-                    <div class="stat-number text-readers">500K+</div>
-                    <p>Monthly Readers</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="stat-card border-row">
-                    <div class="stat-number text-color">1,200+</div>
-                    <p>Published Articles</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="stat-card border-row">
-                    <div class="stat-number text-writers">50+</div>
-                    <p>Contributing Writers</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- AUTHORS --}}
-<section class="py-5">
-    <div class="container">
-       <h2 class="section-title text-center"><div class="icon-div2"><i class="fa-solid fa-users gradient-icon"></i></div> Meet Our Authors</h2></h2>
- 
-        <div class="row">
-            @for($i = 1; $i <= 6; $i++)
-            <div class="col-md-4 mb-4 ">
-                <div class="author-card border-row">
-                    <img src="https://picsum.photos/400/400?random={{ $i }}" alt="Author">
-                    <div class="p-4">
-                        <h5 class="fw-bold">Author Name</h5>
-                        <p class="text-info fw-bold">Creative Writer</p>
-                        <small>Passionate about storytelling and sharing knowledge with the world.</small>
+                        @foreach($topics as $t)
+                            <a href="{{ route('blog.index', array_filter(['q' => $q, 'topic' => $t])) }}"
+                               class="filter-pill {{ $topic === $t ? 'is-active' : '' }}">
+                                {{ ucwords(str_replace('-', ' ', $t)) }}
+                            </a>
+                        @endforeach
                     </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- ================= MOST READ (shown only on the unfiltered first page) --}}
+        @if(isset($popular) && $popular->count())
+        <section class="sec">
+            <div class="wrap">
+                <div class="sec-head">
+                    <h2>Most read</h2>
+                    <p>What other readers are opening the most.</p>
+                </div>
+
+                <div class="card-grid">
+                    @foreach($popular as $blog)
+                        <article class="blog-card">
+                            <div class="blog-image">
+                                @if($blog->cover_image)
+                                    <img src="{{ asset($blog->cover_image) }}" alt="{{ $blog->title }}" loading="lazy">
+                                @endif
+                                <span class="chip">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
+                            </div>
+                            <div class="blog-content">
+                                <h3><a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a></h3>
+                                <p>{{ Str::limit($blog->sub_title ?? $blog->excerpt ?? strip_tags($blog->content), 120) }}</p>
+                                <div class="meta">
+                                    <span><i class="fa-solid fa-eye"></i>{{ number_format($blog->views_count ?? 0) }}</span>
+                                    <span><i class="fa-regular fa-clock"></i>{{ $blog->time_read ?? 5 }} min read</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
             </div>
-            @endfor
-        </div>
-    </div>
-</section>
+        </section>
+        @endif
 
-{{-- TESTIMONIALS --}}
-<section class="py-5">
-    <div class="container">
+        {{-- ================= RESULTS ================= --}}
+        <section class="sec {{ isset($popular) && $popular->count() ? 'sec-paper' : '' }}">
+            <div class="wrap">
 
-       <h2 class="section-title text-center"><div class="icon-div3"><i class="fa-regular fa-star gradient-icon twinkle"></i></div> What Readers Say</h2></h2>
- 
-        <div class="row">
-            @for($i = 1; $i <= 3; $i++)
-            <div class="col-md-4 mb-4">
-                <div class="testimonial-card border-row">
-                    <h4><i class="fa-solid fa-quote-left quote-icon"></i></h4>
-                    <i>
-                        <p class="test-faint">
-                            "BlogSite has become my daily source of inspiration.
-                            The quality of writing keeps me coming back every day."
-                        </p>    
-                    </i><br>
-                    <h6 class="mt-3 fw-bold">Jessica Thompson</h6>
-                    <small class="test-faint">Marketing Director</small>
-                </div>
+                @if(isset($popular) && $popular->count())
+                    <div class="sec-head">
+                        <h2>All articles</h2>
+                        <p>Everything we have published, newest first.</p>
+                    </div>
+                @endif
+
+                <p class="results-note">
+                    {{ number_format($blogs->total()) }} {{ Str::plural('article', $blogs->total()) }}
+                    @if($q !== '') matching “{{ $q }}” @endif
+                    @if($topic !== '') in {{ ucwords(str_replace('-', ' ', $topic)) }} @endif
+                    @if($q !== '' || $topic !== '')
+                        · <a href="{{ route('blog.index') }}">Clear filters</a>
+                    @endif
+                </p>
+
+                @if($blogs->count())
+                    <div class="card-grid">
+                        @foreach($blogs as $blog)
+                            <article class="blog-card">
+                                <div class="blog-image">
+                                    @if($blog->cover_image)
+                                        <img src="{{ asset($blog->cover_image) }}" alt="{{ $blog->title }}" loading="lazy">
+                                    @endif
+                                    <span class="chip">{{ ucwords(str_replace('-', ' ', $blog->topic)) }}</span>
+                                </div>
+
+                                <div class="blog-content">
+                                    <h3><a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a></h3>
+
+                                    <p>{{ Str::limit($blog->sub_title ?? $blog->excerpt ?? strip_tags($blog->content), 120) }}</p>
+
+                                    <div class="meta">
+                                        <span>{{ $blog->user?->name }}</span>
+                                        <span><i class="fa-regular fa-calendar"></i>{{ ($blog->published_at ?? $blog->created_at)->format('M d, Y') }}</span>
+                                        <span><i class="fa-regular fa-clock"></i>{{ $blog->time_read ?? 5 }} min read</span>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if($blogs->hasPages())
+                        <nav class="pager" aria-label="Pagination">
+                            @if($blogs->onFirstPage())
+                                <span class="is-off">&larr; Previous</span>
+                            @else
+                                <a href="{{ $blogs->previousPageUrl() }}" rel="prev">&larr; Previous</a>
+                            @endif
+
+                            <span>Page {{ $blogs->currentPage() }} of {{ $blogs->lastPage() }}</span>
+
+                            @if($blogs->hasMorePages())
+                                <a href="{{ $blogs->nextPageUrl() }}" rel="next">Next &rarr;</a>
+                            @else
+                                <span class="is-off">Next &rarr;</span>
+                            @endif
+                        </nav>
+                    @endif
+                @else
+                    <div class="empty-box">
+                        <h3>No articles found</h3>
+                        <p>Try a different search or <a href="{{ route('blog.index') }}">view all articles</a>.</p>
+                    </div>
+                @endif
+
             </div>
-            @endfor
-        </div>
-    </div>
-</section>
+        </section>
+    </main>
 
-{{-- CTA --}}
-<section class="cta">
-    <div class="container">
-        <h2 class="fw-bold mb-3">Join Our Community</h2>
-        <p class="mb-4">
-            Subscribe to get the latest stories, exclusive content, and updates delivered weekly.
-        </p>
-        <a href="#" class="btn btn-custom">Subscribe Now</a>
-    </div>
-</section>
-
-<footer>
-    <p>© {{ date('Y') }} BlogSite. All rights reserved.</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @include('partials.site-footer')
 
 </body>
 </html>
