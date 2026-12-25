@@ -70,8 +70,13 @@ class Blog extends Model
         return $this->focus ?: ($this->user?->focus ?: 'General');
     }
 
-    public function comments()
+    // public function comments()
+    // {
+    //     return $this->hasMany(BlogComment::class)->latest();
+    // }
+
+        public function comments()
     {
-        return $this->hasMany(BlogComment::class)->latest();
+        return $this->hasMany(Comment::class);
     }
 }
