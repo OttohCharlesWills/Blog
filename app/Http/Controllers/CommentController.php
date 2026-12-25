@@ -6,7 +6,7 @@ use App\Models\BlogComment;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
 
-class GuestCommentController extends Controller
+class CommentController extends Controller
 {
     // Reader side
     public function login(Blog $blog)
