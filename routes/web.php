@@ -195,14 +195,31 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/comments/{blog}/google', [CommentController::class, 'login'])->name('comments.login');
 Route::get('/auth/google/callback', [CommentController::class, 'callback']);
-Route::post('/comments/{blog}', [CommentController::class, 'store'])
-    ->middleware('throttle:5,1')->name('comments.store');
+use App\Http\Controllers\GuestCommentController;
 
-Route::post('/comments-signout', [CommentController::class, 'forget'])->name('comments.forget');
+Route::get('/comments/{blog}/google', [GuestCommentController::class, 'login'])
+    ->name('comments.login');
+
+Route::get('/auth/google/callback', [GuestCommentController::class, 'callback'])
+    ->name('comments.callback');
+
+Route::post('/comments/{blog}', [GuestCommentController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('comments.store');
+
+Route::post('/comments-signout', [GuestCommentController::class, 'forget'])
+    ->name('comments.forget');
 
 Route::middleware('auth')->prefix('admin/comments')->group(function () {
-    Route::get('/', [CommentController::class, 'manage'])->name('comments.manage');
-    Route::post('/all', [CommentController::class, 'toggleAll'])->name('comments.all');
-    Route::post('/{blog}/toggle', [CommentController::class, 'toggle'])->name('comments.toggle');
-    Route::delete('/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::get('/', [GuestCommentController::class, 'manage'])
+        ->name('comments.manage');
+
+    Route::post('/all', [GuestCommentController::class, 'toggleAll'])
+        ->name('comments.all');
+
+    Route::post('/{blog}/toggle', [GuestCommentController::class, 'toggle'])
+        ->name('comments.toggle');
+
+    Route::delete('/{comment}', [GuestCommentController::class, 'destroy'])
+        ->name('comments.destroy');
 });

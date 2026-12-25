@@ -61,7 +61,7 @@
                 </li>
 
                 <li>
-                    <a href="{{ route('admin.comment.comment')}}">
+                    <a href="{{ route('comments.manage')}}">
                         <i class="bi bi-chat-left-text"></i>
                         <span>Comments</span>
                     </a>
