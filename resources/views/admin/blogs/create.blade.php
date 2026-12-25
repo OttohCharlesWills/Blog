@@ -25,20 +25,7 @@
         <button type="submit" class="btn btn-success">Publish Blog 🚀</button>
     </form>
 </div>
+
+@include('components.head.tinymce-config')
 @endsection
 
-@push('scripts')
-<script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.key') }}/tinymce/8/tinymce.min.js"
-        referrerpolicy="origin"></script>
-
-<script>
-    tinymce.init({
-        selector: '#content',
-        height: 500,
-        menubar: true,
-        plugins: 'lists link image table code preview fullscreen wordcount',
-        toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code preview fullscreen',
-        branding: false
-    });
-</script>
-@endpush
