@@ -154,90 +154,70 @@
         </article>
 
         {{-- ================= COMMENTS ================= --}}
+        {{-- ================= COMMENTS ================= --}}
+        @if($blog->allow_comments)
+        @php
+            $who  = json_decode(request()->cookie('commenter', ''), true);
+            $list = $blog->guestComments;
+        @endphp
         <section class="comments" id="comments">
             <div class="narrow">
-                <h2 class="comments-title">Comments <span class="count">{{ $commentsCount }}</span></h2>
+                <h2 class="comments-title">Comments <span class="count">{{ $list->count() }}</span></h2>
 
-                @if(session('comment_status'))
-                    <div class="notice notice-ok" role="status">{{ session('comment_status') }}</div>
-                @endif
-
-                @if(! $allowComments)
-                    <div class="notice">Comments are turned off for this article.</div>
-                @else
-                    @auth
-                        <form method="POST" action="{{ route('blog.comments.store', $blog->slug) }}" class="comment-form">
-                            @csrf
-                            <span class="avatar sm">{{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-                            <div class="cf-field">
-                                <label for="body" class="sr-only">Add a comment</label>
-                                <textarea id="body" name="body" rows="4" maxlength="1500" required
-                                          placeholder="Share your thoughts or ask a question…"
-                                          class="@error('body') is-invalid @enderror">{{ old('body') }}</textarea>
-                                @error('body')
-                                    <span class="field-error" role="alert">{{ $message }}</span>
-                                @enderror
-                                <div class="cf-foot">
-                                    <span class="cf-count" id="cfCount">0 / 1500</span>
-                                    <button type="submit" class="btn btn-amber">Post comment</button>
-                                </div>
-                            </div>
-                        </form>
-                    @else
-                        <div class="login-prompt">
-                            <div>
-                                <h3>Join the conversation</h3>
-                                <p>Log in to leave a comment.</p>
-                            </div>
-                            <div class="login-actions">
-                                <a href="{{ route('login') }}" class="btn btn-amber">Log in</a>
-                                @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="btn btn-outline">Create account</a>
-                                @endif
+                @if($who)
+                    <form method="POST" action="{{ route('comments.store', $blog->id) }}" class="comment-form">
+                        @csrf
+                        <span class="avatar sm">{{ strtoupper(mb_substr($who['name'], 0, 1)) }}</span>
+                        <div class="cf-field">
+                            <p class="muted">Commenting as {{ $who['email'] }}. Your email will be visible to everyone.</p>
+                            <label for="body" class="sr-only">Add a comment</label>
+                            <textarea id="body" name="body" rows="4" maxlength="1500" required
+                                    placeholder="Share your thoughts or ask a question…">{{ old('body') }}</textarea>
+                            @error('body') <span class="field-error" role="alert">{{ $message }}</span> @enderror
+                            <div class="cf-foot">
+                                <span class="cf-count" id="cfCount">0 / 1500</span>
+                                <button type="submit" class="btn btn-amber">Post comment</button>
                             </div>
                         </div>
-                    @endauth
+                    </form>
+                    <form method="POST" action="{{ route('comments.forget') }}">
+                        @csrf
+                        <button type="submit" class="c-delete">Not you? Sign out</button>
+                    </form>
+                @else
+                    <div class="login-prompt">
+                        <div>
+                            <h3>Join the conversation</h3>
+                            <p>No account needed. Sign in once with Google.</p>
+                        </div>
+                        <div class="login-actions">
+                            <a href="{{ route('comments.login', $blog->id) }}" class="btn btn-amber">
+                                <i class="fa-brands fa-google"></i> Continue with Google
+                            </a>
+                        </div>
+                    </div>
                 @endif
 
                 <ul class="comment-list">
-                    @forelse($comments as $comment)
-                        <li class="comment" id="comment-{{ $comment->id }}">
-                            <span class="avatar sm">{{ strtoupper(mb_substr($comment->user?->name ?? '?', 0, 1)) }}</span>
+                    @forelse($list as $comment)
+                        <li class="comment">
+                            <span class="avatar sm">{{ strtoupper(mb_substr($comment->name, 0, 1)) }}</span>
                             <div class="c-body">
                                 <div class="c-head">
-                                    <strong>{{ $comment->user?->name ?? 'Deleted user' }}</strong>
-                                    @if($comment->user_id === $blog->user_id)
-                                        <span class="tag">Author</span>
-                                    @endif
-                                    <span class="muted" title="{{ $comment->created_at->format('M d, Y g:i A') }}">{{ $comment->created_at->diffForHumans() }}</span>
+                                    <strong>{{ $comment->name }}</strong>
+                                    <span class="muted">{{ $comment->email }}</span>
+                                    <span class="muted">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
-
                                 <p class="c-text">{!! nl2br(e($comment->body)) !!}</p>
-
-                                @auth
-                                    @if(auth()->id() === $comment->user_id || auth()->id() === $blog->user_id)
-                                        <form method="POST" action="{{ route('comments.destroy', $comment) }}"
-                                              onsubmit="return confirm('Delete this comment?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="c-delete"><i class="fa-regular fa-trash-can"></i> Delete</button>
-                                        </form>
-                                    @endif
-                                @endauth
                             </div>
                         </li>
                     @empty
-                        @if($allowComments)
-                            <li class="comment-empty">No comments yet. Be the first to share your thoughts.</li>
-                        @endif
+                        <li class="comment-empty">No comments yet. Be the first to share your thoughts.</li>
                     @endforelse
                 </ul>
-
-                @if($commentsCount > $comments->count())
-                    <p class="muted comments-note">Showing the latest {{ $comments->count() }} of {{ $commentsCount }} comments.</p>
-                @endif
             </div>
         </section>
+        @endif
 
         {{-- ================= KEEP READING ================= --}}
         @if($related->count())

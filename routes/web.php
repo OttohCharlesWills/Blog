@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\Activity;
 use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\BlogCommentController;
 use App\Http\Controllers\Blogger\BloggerGuidelinesController;
+use App\Http\Controllers\CommentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -189,4 +190,19 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/comments/{comment}', [BlogCommentController::class, 'destroy'])
         ->name('comments.destroy');
+});
+
+
+Route::get('/comments/{blog}/google', [CommentController::class, 'login'])->name('comments.login');
+Route::get('/auth/google/callback', [CommentController::class, 'callback']);
+Route::post('/comments/{blog}', [CommentController::class, 'store'])
+    ->middleware('throttle:5,1')->name('comments.store');
+
+Route::post('/comments-signout', [CommentController::class, 'forget'])->name('comments.forget');
+
+Route::middleware('auth')->prefix('admin/comments')->group(function () {
+    Route::get('/', [CommentController::class, 'manage'])->name('comments.manage');
+    Route::post('/all', [CommentController::class, 'toggleAll'])->name('comments.all');
+    Route::post('/{blog}/toggle', [CommentController::class, 'toggle'])->name('comments.toggle');
+    Route::delete('/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });

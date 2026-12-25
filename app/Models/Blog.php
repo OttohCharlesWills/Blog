@@ -60,13 +60,18 @@ class Blog extends Model
     }
 
     
-    public function comments()
-    {
-        return $this->hasMany(Comment::class);
-    }
+    // public function comments()
+    // {
+    //     return $this->hasMany(Comment::class);
+    // }
 
     public function getTopicAttribute()
     {
         return $this->focus ?: ($this->user?->focus ?: 'General');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(BlogComment::class)->latest();
     }
 }
