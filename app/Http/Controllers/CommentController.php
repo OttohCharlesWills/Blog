@@ -58,7 +58,7 @@ class CommentController extends Controller
     // ---------- ADMIN (all posts) ----------
     private function isAdmin(): bool
     {
-        return (bool) auth()->user()->is_admin; // change to match how you mark admins
+        return strtolower((string) auth()->user()->role) === 'admin';
     }
 
     public function adminIndex()
