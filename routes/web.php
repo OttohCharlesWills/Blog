@@ -88,12 +88,12 @@ Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])
         Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
         Route::get('/blogs/{blog}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
         Route::put('/blogs/{blog}', [BlogController::class, 'update'])->name('blogs.update');
-        Route::get('/blogs/{blog}/pending', [AdminBlogController::class, 'pending'])->name('blogs.pending');
+        Route::get('/blogs/pending', [AdminBlogController::class, 'pending'])->name('blogs.pending');
         Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
 
         Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke');
         Route::post('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
-        Route::put('/blogs/{blog}/pending', [AdminBlogController::class, 'moveToPending'])->name('blogs.pending');
+        Route::put('/blogs/{blog}/pending', [AdminBlogController::class, 'moveToPending'])->name('blogs.move-pending');
 
         Route::patch('/{blog}/feature', [AdminBlogController::class, 'feature'])->name('blogs.feature');
         Route::patch('/{blog}/unfeature', [AdminBlogController::class, 'unfeature'])->name('blogs.unfeature');
