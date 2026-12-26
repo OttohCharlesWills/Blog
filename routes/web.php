@@ -88,9 +88,9 @@ Route::middleware(['auth'])
 
         Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
 
-        Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke.form');
+        Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke');
 
-        Route::post('/blogs/{blog}/revoke/send', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
+        Route::post('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
 
         Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
                 Route::get('blogs/{blog}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
