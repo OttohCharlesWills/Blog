@@ -79,4 +79,9 @@ class Blog extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function guestComments()
+    {
+        return $this->hasMany(BlogComment::class)->latest();
+    }
 }
