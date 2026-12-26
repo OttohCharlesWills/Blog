@@ -1,6 +1,7 @@
 @extends('layouts.blogger')
 
 @section('blogcontent')
+<link rel="stylesheet" href="{{ asset('style.css') }}">
 <style>
     .cm { max-width: 900px; margin: 0 auto; padding: 32px 20px; color: #14202b; }
     .cm *, .cm *::before, .cm *::after { box-sizing: border-box; }
@@ -45,7 +46,7 @@
         </div>
         <div class="cm-actions">
             @foreach([1 => 'Turn all on', 0 => 'Turn all off'] as $on => $label)
-                <form method="POST" action="{{ route('comments.all') }}" onsubmit="return confirm('{{ $label }} for all your posts?')">
+                <form method="POST" action="{{ route('blogger.comments.all') }}" onsubmit="return confirm('{{ $label }} for all your posts?')">
                     @csrf
                     <input type="hidden" name="on" value="{{ $on }}">
                     <button class="cm-btn {{ $on ? 'primary' : '' }}">{{ $label }}</button>
@@ -64,7 +65,7 @@
                         <span>{{ $blog->guestComments->count() }} comment(s)</span>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('comments.toggle', $blog->id) }}">
+                <form method="POST" action="{{ route('blogger.comments.toggle', $blog->id) }}">
                     @csrf
                     <button class="cm-switch {{ $blog->allow_comments ? 'on' : '' }}" role="switch"
                             aria-checked="{{ $blog->allow_comments ? 'true' : 'false' }}">
@@ -84,7 +85,7 @@
                                 <small>{{ $comment->email }} · {{ $comment->created_at->diffForHumans() }}</small>
                                 <p>{{ $comment->body }}</p>
                             </div>
-                            <form method="POST" action="{{ route('comments.remove', $comment->id) }}"
+                            <form method="POST" action="{{ route('blogger.comments.remove', $comment->id) }}"
                                   onsubmit="return confirm('Delete this comment?')">
                                 @csrf
                                 @method('DELETE')
