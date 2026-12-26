@@ -206,3 +206,6 @@ Route::middleware('auth')->prefix('admin/comments')->group(function () {
     Route::post('/{blog}/toggle', [CommentController::class, 'toggle'])->name('comments.toggle');
     Route::delete('/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
+Route::delete('/admin/comments/{comment}', [\App\Http\Controllers\CommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('comments.remove');
