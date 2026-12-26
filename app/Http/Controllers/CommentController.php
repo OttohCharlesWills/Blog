@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
@@ -8,7 +9,7 @@ use Laravel\Socialite\Facades\Socialite;
 
 class CommentController extends Controller
 {
-    // Reader side
+    // ---------- READER ----------
     public function login(Blog $blog)
     {
         session(['comment_return' => $blog->id]);
@@ -25,6 +26,7 @@ class CommentController extends Controller
         }
 
         $user = Socialite::driver('google')->user();
+
         // Remember the reader on this device for one year (Laravel encrypts cookies)
         cookie()->queue('commenter', json_encode([
             'name' => $user->getName() ?: 'Reader',
@@ -53,41 +55,68 @@ class CommentController extends Controller
         return back();
     }
 
-    // Blogger and admin side
+    // ---------- ADMIN (all posts) ----------
     private function isAdmin(): bool
     {
         return (bool) auth()->user()->is_admin; // change to match how you mark admins
     }
 
-    private function myBlogs()
+    public function adminIndex()
     {
-        return Blog::query()->when(!$this->isAdmin(), fn ($q) => $q->where('user_id', auth()->id()));
+        abort_unless($this->isAdmin(), 403);
+        $blogs = Blog::with(['guestComments', 'user'])->latest()->paginate(20);
+        return view('admin.comment.comment', compact('blogs'));
     }
 
-    public function manage()
+    public function adminToggle(Blog $blog)
     {
-        $blogs = $this->myBlogs()->with(['guestComments', 'user'])->latest()->paginate(20);
-        return view($this->isAdmin() ? 'admin.comment.comment' : 'bloggers.comment.comment', compact('blogs'));
-    }
-
-    public function toggle(Blog $blog)
-    {
-        abort_unless($this->isAdmin() || $blog->user_id == auth()->id(), 403);
+        abort_unless($this->isAdmin(), 403);
         $blog->allow_comments = !$blog->allow_comments;
         $blog->save();
         return back();
     }
 
-    public function toggleAll(Request $request)
+    public function adminToggleAll(Request $request)
     {
-        $this->myBlogs()->update(['allow_comments' => $request->boolean('on')]);
+        abort_unless($this->isAdmin(), 403);
+        Blog::query()->update(['allow_comments' => $request->boolean('on')]);
         return back();
     }
 
-    public function destroy(BlogComment $comment)
+    public function adminDestroy(BlogComment $comment)
+    {
+        abort_unless($this->isAdmin(), 403);
+        $comment->delete();
+        return back();
+    }
+
+    // ---------- BLOGGER (own posts only) ----------
+    public function bloggerIndex()
+    {
+        $blogs = Blog::where('user_id', auth()->id())
+            ->with(['guestComments', 'user'])->latest()->paginate(20);
+        return view('bloggers.comment.comment', compact('blogs'));
+    }
+
+    public function bloggerToggle(Blog $blog)
+    {
+        abort_unless($blog->user_id == auth()->id(), 403);
+        $blog->allow_comments = !$blog->allow_comments;
+        $blog->save();
+        return back();
+    }
+
+    public function bloggerToggleAll(Request $request)
+    {
+        Blog::where('user_id', auth()->id())
+            ->update(['allow_comments' => $request->boolean('on')]);
+        return back();
+    }
+
+    public function bloggerDestroy(BlogComment $comment)
     {
         $blog = Blog::findOrFail($comment->blog_id);
-        abort_unless($this->isAdmin() || $blog->user_id == auth()->id(), 403);
+        abort_unless($blog->user_id == auth()->id(), 403);
         $comment->delete();
         return back();
     }

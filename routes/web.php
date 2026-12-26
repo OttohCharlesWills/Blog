@@ -197,15 +197,20 @@ Route::get('/comments/{blog}/google', [CommentController::class, 'login'])->name
 Route::get('/auth/google/callback', [CommentController::class, 'callback']);
 Route::post('/comments/{blog}', [CommentController::class, 'store'])
     ->middleware('throttle:5,1')->name('comments.store');
-
 Route::post('/comments-signout', [CommentController::class, 'forget'])->name('comments.forget');
 
+// Admin
 Route::middleware('auth')->prefix('admin/comments')->group(function () {
-    Route::get('/', [CommentController::class, 'manage'])->name('comments.manage');
-    Route::post('/all', [CommentController::class, 'toggleAll'])->name('comments.all');
-    Route::post('/{blog}/toggle', [CommentController::class, 'toggle'])->name('comments.toggle');
-    Route::delete('/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::get('/', [CommentController::class, 'adminIndex'])->name('admin.comments');
+    Route::post('/all', [CommentController::class, 'adminToggleAll'])->name('admin.comments.all');
+    Route::post('/{blog}/toggle', [CommentController::class, 'adminToggle'])->name('admin.comments.toggle');
+    Route::delete('/{comment}', [CommentController::class, 'adminDestroy'])->name('admin.comments.remove');
 });
-Route::delete('/comments/{comment}', [\App\Http\Controllers\CommentController::class, 'destroy'])
-    ->middleware('auth')
-    ->name('comments.remove');
+
+// Blogger
+Route::middleware('auth')->prefix('blogger/comments')->group(function () {
+    Route::get('/', [CommentController::class, 'bloggerIndex'])->name('blogger.comments');
+    Route::post('/all', [CommentController::class, 'bloggerToggleAll'])->name('blogger.comments.all');
+    Route::post('/{blog}/toggle', [CommentController::class, 'bloggerToggle'])->name('blogger.comments.toggle');
+    Route::delete('/{comment}', [CommentController::class, 'bloggerDestroy'])->name('blogger.comments.remove');
+});
