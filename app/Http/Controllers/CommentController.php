@@ -66,7 +66,7 @@ class CommentController extends Controller
 
     public function manage()
     {
-        $blogs = $this->myBlogs()->with(['BlogComment', 'user'])->latest()->paginate(20);
+        $blogs = $this->myBlogs()->with(['guestComments', 'user'])->latest()->paginate(20);
         return view($this->isAdmin() ? 'admin.comment.comment' : 'bloggers.comment.comment', compact('blogs'));
     }
 
