@@ -64,6 +64,17 @@ Route::get('/about', function () {
     ]);
 })->name('about');
 
+Route::get('/topics', function () {
+    $topics = \App\Models\Blog::with('user')
+        ->where('status', 'published')
+        ->latest('published_at')
+        ->get(['id', 'user_id', 'title', 'slug', 'focus', 'cover_image', 'time_read', 'published_at'])
+        ->groupBy(fn ($blog) => $blog->topic)
+        ->sortKeys();
+
+    return view('topic', compact('topics'));
+})->name('topics');
+
 
 
 // ROUTE FOR ADMIN BLOG
