@@ -55,7 +55,7 @@
                     <div>
                         <h2>{{ Str::headline($name) }}</h2>
                         <p class="tp-count">{{ $guides->count() }} {{ Str::plural('guide', $guides->count()) }}</p>
-                        <a class="tp-all" href="{{ route('blog.index', ['topic' => $name]) }}">See all &rarr;</a>
+                        <a class="tp-all" href="{{ route('blog.index', ['topic' => $name]) }}" target="_blank">See all &rarr;</a>
                     </div>
                     <div>
                         @foreach($guides->take(3) as $blog)
