@@ -69,27 +69,24 @@ class AdminBlogController extends Controller
 
     // REVOKE + EMAIL
     public function revokeSend(Request $request, Blog $blog)
-    {
-        $request->validate([
-            'reason' => 'required|min:10'
-        ]);
+{
+    $request->validate(['reason' => 'required|string|min:10']);
 
-        $blog->update([
-            'status' => 'revoked'
-        ]);
+    $blog->update(['status' => 'revoked']);
 
-        Mail::to($blog->user->email)
-            ->send(new BlogRevokedMail($blog, $request->reason));
+    Activity::log('Blog revoked', "Admin revoked blog: {$blog->title}");
 
-        Activity::log(
-            'Blog revoked',
-            "Admin revoked blog: {$blog->title}"
-        );
+    $message = 'Blog revoked and email sent';
 
-        return redirect()
-            ->route('admin.blogs.index')
-            ->with('success', 'Blog revoked and email sent');
+    try {
+        Mail::to($blog->user->email)->send(new BlogRevokedMail($blog, $request->reason));
+    } catch (\Throwable $e) {
+        report($e);
+        $message = 'Blog revoked, but the email could not be sent. Check your mail settings.';
     }
+
+    return redirect()->route('admin.blogs.index')->with('success', $message);
+}
 
     // 🔁 MOVE BLOG BACK TO PENDING
     public function moveToPending(Blog $blog)

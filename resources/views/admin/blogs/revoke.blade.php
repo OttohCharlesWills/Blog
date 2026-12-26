@@ -4,6 +4,16 @@
 <div class="container d-flex justify-content-center mt-5">
     <div class="card shadow-lg col-md-7 border-0">
 
+        @if($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         {{-- HEADER --}}
         <div class="card-header bg-danger text-white">
             <h4 class="mb-0">
@@ -32,10 +42,10 @@
                         Reason for revocation
                     </label>
                     <textarea name="reason"
-                              class="form-control border-danger"
-                              rows="6"
-                              placeholder="Explain clearly why this blog is being revoked..."
-                              required></textarea>
+                        class="form-control border-danger"
+                        rows="6"
+                        placeholder="Explain clearly why this blog is being revoked..."
+                        required minlength="10">{{ old('reason') }}</textarea>
                 </div>
 
                 {{-- ACTIONS --}}
