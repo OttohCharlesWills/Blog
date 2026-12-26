@@ -19,6 +19,10 @@
                 <td>{{ $blog->user->name }}</td>
                 <td>{{ $blog->created_at->diffForHumans() }}</td>
                 <td>
+                    <a href="{{ route('admin.blogs.show', $blog) }}" class="btn btn-primary btn-sm">
+                        View 👁
+                    </a>
+
                     <form method="POST" action="{{ route('admin.blogs.approve', $blog) }}" class="d-inline">
                         @csrf
                         <button class="btn btn-success btn-sm">Approve</button>
