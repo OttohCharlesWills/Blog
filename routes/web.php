@@ -90,6 +90,7 @@ Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])
         Route::put('/blogs/{blog}', [BlogController::class, 'update'])->name('blogs.update');
         Route::get('/blogs/pending', [AdminBlogController::class, 'pending'])->name('blogs.pending');
         Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
+        Route::post('/blogs/{blog}/approve', [AdminBlogController::class, 'approve'])->name('blogs.approve');
 
         Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke');
         Route::post('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
