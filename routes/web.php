@@ -79,34 +79,24 @@ Route::get('/topics', function () {
 
 // ROUTE FOR ADMIN BLOG
 
-Route::middleware(['auth'])
+Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/blogs/create', [BlogController::class, 'create'])->name('blogs.create');
         Route::post('/blogs', [BlogController::class, 'store'])->name('blogs.store');
-
         Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
-
-        Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke');
-
-        Route::post('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
-
-        Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
-                Route::get('blogs/{blog}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
-        Route::put('blogs/{blog}', [AdminBlogController::class, 'update'])->name('blogs.update');
-
         Route::get('/blogs/{blog}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
         Route::put('/blogs/{blog}', [BlogController::class, 'update'])->name('blogs.update');
-        Route::put('/blogs/{blog}/pending',[AdminBlogController::class, 'moveToPending'])->name('blogs.pending');
+        Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
 
-            Route::patch('/{blog}/feature', [AdminBlogController::class, 'feature'])->name('blogs.feature');
+        Route::get('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeForm'])->name('blogs.revoke');
+        Route::post('/blogs/{blog}/revoke', [AdminBlogController::class, 'revokeSend'])->name('blogs.revoke.send');
+        Route::put('/blogs/{blog}/pending', [AdminBlogController::class, 'moveToPending'])->name('blogs.pending');
 
-            Route::patch('/{blog}/unfeature', [AdminBlogController::class, 'unfeature'])->name('blogs.unfeature');
-
-            Route::get('/view/{blog}', [AdminBlogController::class, 'show'])->name('blogs.show');
-
-
+        Route::patch('/{blog}/feature', [AdminBlogController::class, 'feature'])->name('blogs.feature');
+        Route::patch('/{blog}/unfeature', [AdminBlogController::class, 'unfeature'])->name('blogs.unfeature');
+        Route::get('/view/{blog}', [AdminBlogController::class, 'show'])->name('blogs.show');
     });
 
 Route::prefix('blogger')->name('blogger.')->group(function () {
