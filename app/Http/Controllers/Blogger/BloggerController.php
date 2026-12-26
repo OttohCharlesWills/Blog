@@ -141,30 +141,32 @@ class BloggerController extends Controller
     }
 
     public function update(Request $request, Blog $blog)
-    {
-        abort_if($blog->user_id !== auth()->id(), 403);
+{
+    abort_if($blog->user_id !== auth()->id(), 403);
 
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required',
-        ]);
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'content' => 'required',
+    ]);
 
-        $blog->update([
-            'title'   => $request->title,
-            'content' => $request->content,
-            'status'  => 'pending',
-        ]);
+    $blog->update([
+        'title'   => $request->title,
+        'content' => $request->content,
+        'status'  => 'pending',
+    ]);
 
-        // 🔥 ACTIVITY LOG
-        Activity::log(
-            'Blog Updated',
-            auth()->user()->name . ' updated the blog "' . $blog->title . '"'
-        );
+    // 🔥 ACTIVITY LOG
+    Activity::log(
+        'Blog Updated',
+        auth()->user()->name . ' updated the blog "' . $blog->title . '"'
+    );
 
-        return redirect()
-            ->route('blogger.bloggers.index')
-            ->with('success', 'Blog updated and sent for review ✨');
-    }
+    $this->notifyAdmins($blog, 'updated the blog');
+
+    return redirect()
+        ->route('blogger.bloggers.index')
+        ->with('success', 'Blog updated and sent for review ✨');
+}
 
     public function destroy(Blog $blog)
     {
