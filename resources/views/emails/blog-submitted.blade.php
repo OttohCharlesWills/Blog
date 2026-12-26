@@ -1,72 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
-<body style="margin:0;padding:0;background:#f4f6f9;font-family:Arial, sans-serif;">
-
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 0;">
-<tr>
-<td align="center">
-
-<table width="600" cellpadding="0" cellspacing="0"
-       style="background:#ffffff;border-radius:10px;padding:30px;">
-
-<tr>
-<td align="center">
-    <h2 style="margin:0;color:#198754;">
-        Blog Submitted Successfully
-    </h2>
-</td>
-</tr>
-
-<tr>
-<td style="padding-top:20px;font-size:15px;color:#333;">
-    Hello {{ $blog->user->name }},
-</td>
-</tr>
-
-<tr>
-<td style="padding-top:15px;font-size:15px;color:#555;">
-    Your blog titled:
-    <strong>"{{ $blog->title }}"</strong>
-    has been successfully submitted.
-</td>
-</tr>
-
-@if($blog->cover_image)
-<tr>
-<td style="padding-top:20px;text-align:center;">
-    <img src="{{ $blog->cover_image }}"
-         style="width:100%;max-height:250px;object-fit:cover;border-radius:8px;">
-</td>
-</tr>
-@endif
-
-<tr>
-<td style="padding-top:20px;font-size:15px;color:#555;">
-    Our editorial team will review your submission and it will be approved
-    within <strong>3 working days</strong>.
-</td>
-</tr>
-
-<tr>
-<td style="padding-top:25px;font-size:14px;color:#777;">
-    You will receive another email once it is approved.
-</td>
-</tr>
-
-<tr>
-<td style="padding-top:30px;font-size:14px;color:#aaa;text-align:center;">
-    — Editorial Team
-</td>
-</tr>
-
-</table>
-
-</td>
-</tr>
-</table>
-
+<body style="margin:0;padding:32px 12px;background:#f4f6f8;font-family:Barlow,Arial,sans-serif;color:#14202b;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr>
+            <td style="background:#14202b;padding:22px 28px;color:#ffffff;font-size:22px;font-weight:700;">
+                <span style="color:#f0a30f;">&#9673;</span> Equipment
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:30px 28px;font-size:16px;line-height:1.6;">
+                <span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;">Pending review</span>
+                <h1 style="margin:16px 0 10px;font-size:24px;line-height:1.3;">We got your post</h1>
+                <p style="margin:0 0 18px;">Hi {{ $blog->user?->name ?? 'there' }}, your post has been submitted and is waiting for admin approval.</p>
+                <div style="border-left:5px solid #f0a30f;background:#f4f6f8;padding:14px 16px;font-size:18px;font-weight:700;">{{ $blog->title }}</div>
+                <p style="margin:26px 0 0;">
+                    <a href="{{ url('/login') }}" style="display:inline-block;background:#f0a30f;color:#14202b;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:8px;">View your dashboard</a>
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:16px 28px;border-top:1px solid #e2e8f0;color:#64748b;font-size:13px;">
+                You're receiving this because you write for Equipment.
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

@@ -180,4 +180,17 @@ class BloggerController extends Controller
 
         return back()->with('success', 'Blog deleted 🗑️');
     }
+
+    private function notifyAdmins(Blog $blog, string $action): void
+    {
+        try {
+            $emails = \App\Models\User::where('role', 'admin')->pluck('email');
+
+            if ($emails->isNotEmpty()) {
+                Mail::to($emails)->send(new \App\Mail\BlogPendingAdminMail($blog, $action));
+            }
+        } catch (\Throwable $e) {
+            report($e); // a mail problem won't stop the submission
+        }
+    }
 }

@@ -17,7 +17,11 @@
 
         // ---- Article body ----
         // 1) remove WordPress/Gutenberg comment markers like <!-- wp:paragraph -->
-        $body = preg_replace('/<!--.*?-->/s', '', $content ?? '');
+        // $body = preg_replace('/<!--.*?-->/s', '', $content ?? '');
+
+        $body = clean($blog->content, [
+            'HTML.Allowed' => 'p,br,b,strong,i,em,u,a[href|title],ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,pre,code,hr,div,span,img[src|alt|width|height],table,thead,tbody,tr,th,td',
+        ]);
 
         // 2) old WordPress posts have no <p> tags (just blank lines between paragraphs),
         //    so wrap them. Posts that already contain block tags are left untouched.
