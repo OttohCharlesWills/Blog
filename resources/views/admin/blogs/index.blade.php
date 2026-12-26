@@ -90,7 +90,7 @@
 
                     {{-- REVOKE --}}
                     @if($blog->status !== 'revoked')
-                        <a href="{{ route('admin.blogs.revoke.form', $blog) }}" class="btn btn-warning btn-sm">
+                        <a href="{{ route('admin.blogs.revoke', $blog) }}" class="btn btn-warning btn-sm">
                             Revoke 🚫
                         </a>
                     @endif
