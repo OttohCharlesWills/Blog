@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('admincontent')
+<link rel="stylesheet" href="{{ asset('style.css') }}">
 <style>
     .cm { max-width: 900px; margin: 0 auto; padding: 32px 20px; color: #14202b; }
     .cm *, .cm *::before, .cm *::after { box-sizing: border-box; }
