@@ -84,4 +84,13 @@ class Blog extends Model
     {
         return $this->hasMany(BlogComment::class)->latest();
     }
+
+    public function getCoverImageAttribute($value)
+    {
+        if ($value && str_starts_with($value, 'blogs/')) {
+            return asset('storage/' . $value);
+        }
+
+        return $value; // Cloudinary links and other paths stay as they are
+    }
 }
