@@ -140,22 +140,61 @@ class BloggerController extends Controller
         return view('bloggers.blogs.edit', compact('blog'));
     }
 
-    public function update(Request $request, Blog $blog)
+//     public function update(Request $request, Blog $blog)
+// {
+//     abort_if($blog->user_id !== auth()->id(), 403);
+
+//     $request->validate([
+//         'title' => 'required|string|max:255',
+//         'content' => 'required',
+//     ]);
+
+//     $blog->update([
+//         'title'   => $request->title,
+//         'content' => $request->content,
+//         'status'  => 'pending',
+//     ]);
+
+//     // 🔥 ACTIVITY LOG
+//     Activity::log(
+//         'Blog Updated',
+//         auth()->user()->name . ' updated the blog "' . $blog->title . '"'
+//     );
+
+//     $this->notifyAdmins($blog, 'updated the blog');
+
+//     return redirect()
+//         ->route('blogger.bloggers.index')
+//         ->with('success', 'Blog updated and sent for review ✨');
+// }
+
+
+public function update(Request $request, Blog $blog)
 {
     abort_if($blog->user_id !== auth()->id(), 403);
 
     $request->validate([
         'title' => 'required|string|max:255',
         'content' => 'required',
+        'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
     ]);
 
-    $blog->update([
+    $data = [
         'title'   => $request->title,
         'content' => $request->content,
         'status'  => 'pending',
-    ]);
+    ];
 
-    // 🔥 ACTIVITY LOG
+    // Only replace the cover if a new one was chosen
+    if ($request->hasFile('cover_image')) {
+        $data['cover_image'] = Cloudinary::upload(
+            $request->file('cover_image')->getRealPath(),
+            ['folder' => 'blog_covers', 'resource_type' => 'image']
+        )->getSecurePath();
+    }
+
+    $blog->update($data);
+
     Activity::log(
         'Blog Updated',
         auth()->user()->name . ' updated the blog "' . $blog->title . '"'
