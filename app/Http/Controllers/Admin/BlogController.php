@@ -71,18 +71,23 @@ class BlogController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required',
-            'cover_image' => 'nullable|image|max:2048',
+            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
+        $data = [
+            'title'   => $request->title,
+            'content' => $request->content,
+        ];
+
+        // Only replace the cover if a new one was chosen
         if ($request->hasFile('cover_image')) {
-            $path = $request->file('cover_image')->store('blogs', 'public');
-            $blog->cover_image = $path;
+            $data['cover_image'] = Cloudinary::upload(
+                $request->file('cover_image')->getRealPath(),
+                ['folder' => 'blog_covers', 'resource_type' => 'image']
+            )->getSecurePath();
         }
 
-        $blog->update([
-            'title' => $request->title,
-            'content' => $request->content,
-        ]);
+        $blog->update($data);
 
         return redirect()
             ->route('admin.blogs.index')
