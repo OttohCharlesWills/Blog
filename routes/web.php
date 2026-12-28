@@ -44,6 +44,10 @@ Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
 Route::get('login/google', [GoogleController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('login/google/callback', [GoogleController::class, 'handleGoogleCallback']);
 
+Route::post('/editor/upload', [\App\Http\Controllers\EditorImageController::class, 'store'])
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('editor.upload');
+
 //ROUTE FOR ADMIN DASHBOARD
 
 Route::middleware(['auth'])
