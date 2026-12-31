@@ -117,7 +117,7 @@
     </table>
 
     @if(method_exists($blogs, 'links'))
-        {{ $blogs->links() }}
+        {{ $blogs->links('pagination::bootstrap-5') }}
     @endif
 </div>
 @endsection
