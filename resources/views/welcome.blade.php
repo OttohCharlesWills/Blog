@@ -58,7 +58,7 @@
                 <p class="hero-text">Maintenance guides, service checklists and repair notes from people who work with equipment every day.</p>
 
                 {{-- SEARCH BAR (set the action to your blog search route when it exists) --}}
-                <form action="{{ route('blog.index') }}" method="GET" class="hero-search" role="search">
+                <form action="{{ route('blog.index') }}" method="GET" target="_blank" class="hero-search" role="search">
                     <input type="text" name="q" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
                     <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
                 </form>
