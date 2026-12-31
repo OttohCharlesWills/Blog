@@ -199,20 +199,30 @@ public function store(Request $request)
 // }
 
 
+// Replace update() in app/Http/Controllers/Blogger/BloggerController.php
 public function update(Request $request, Blog $blog)
 {
     abort_if($blog->user_id !== auth()->id(), 403);
 
+    $draft = $request->input('action') === 'draft' && $blog->status === 'draft';
+
     $request->validate([
         'title' => 'required|string|max:255',
-        'content' => 'required',
+        'sub_title' => ($draft ? 'nullable' : 'required') . '|string|max:255',
+        'content' => $draft ? 'nullable' : 'required',
+        'excerpt' => 'nullable|string|max:600',
         'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
     ]);
 
+    $content = $request->content ?? '';
+
     $data = [
-        'title'   => $request->title,
-        'content' => $request->content,
-        'status'  => 'pending',
+        'title' => $request->title,
+        'sub_title' => $request->sub_title ?? '',
+        'content' => $content,
+        'excerpt' => $request->excerpt ?? Str::limit(strip_tags($content), 150),
+        'time_read' => max(1, ceil(str_word_count(strip_tags($content)) / 200)),
+        'status' => $draft ? 'draft' : 'pending',
     ];
 
     // Only replace the cover if a new one was chosen
@@ -225,11 +235,11 @@ public function update(Request $request, Blog $blog)
 
     $blog->update($data);
 
-    Activity::log(
-        'Blog Updated',
-        auth()->user()->name . ' updated the blog "' . $blog->title . '"'
-    );
+    if ($draft) {
+        return redirect()->route('blogger.bloggers.index')->with('success', 'Draft saved 📝');
+    }
 
+    Activity::log('Blog Updated', auth()->user()->name . ' updated the blog "' . $blog->title . '"');
     $this->notifyAdmins($blog, 'updated the blog');
 
     return redirect()
