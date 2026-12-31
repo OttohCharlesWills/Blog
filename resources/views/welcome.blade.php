@@ -58,7 +58,7 @@
                 <p class="hero-text">Maintenance guides, service checklists and repair notes from people who work with equipment every day.</p>
 
                 {{-- SEARCH BAR (set the action to your blog search route when it exists) --}}
-                <form action="" method="GET" class="hero-search" role="search">
+                <form action="{{ route('blog.index') }}" method="GET" class="hero-search" role="search">
                     <input type="text" name="q" placeholder="Search guides, topics, equipment…" aria-label="Search articles">
                     <button type="submit" class="btn btn-amber"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
                 </form>
@@ -425,13 +425,22 @@
                 </div>
 
                 {{-- TODO: point this action at your newsletter route --}}
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('subscribe') }}">
                     @csrf
                     <div class="news-form">
                         <input type="email" name="email" placeholder="Your email address" required autocomplete="email" aria-label="Email address">
                         <button type="submit" class="btn btn-amber">Subscribe</button>
                     </div>
-                    <p class="news-note">No spam. Unsubscribe anytime.</p>
+
+                    @if(session('subscribed'))
+                        <p class="news-note" role="status">{{ session('subscribed') }}</p>
+                    @else
+                        <p class="news-note">No spam. Unsubscribe anytime.</p>
+                    @endif
+
+                    @error('email')
+                        <p class="news-note" role="alert">{{ $message }}</p>
+                    @enderror
                 </form>
             </div>
         </div>

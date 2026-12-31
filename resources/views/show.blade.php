@@ -159,6 +159,7 @@
 
         {{-- ================= COMMENTS ================= --}}
         {{-- ================= COMMENTS ================= --}}
+        {{-- ================= COMMENTS ================= --}}
         @if($blog->allow_comments)
         @php
             $who  = json_decode(request()->cookie('commenter', ''), true);
@@ -203,7 +204,7 @@
                 @endif
 
                 <ul class="comment-list">
-                    @forelse($list as $comment)
+                    @forelse($list->whereNull('parent_id') as $comment)
                         <li class="comment">
                             <span class="avatar sm">{{ strtoupper(mb_substr($comment->name, 0, 1)) }}</span>
                             <div class="c-body">
@@ -213,6 +214,30 @@
                                     <span class="muted">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
                                 <p class="c-text">{!! nl2br(e($comment->body)) !!}</p>
+
+                                @foreach($list->where('parent_id', $comment->id)->reverse() as $reply)
+                                    <div style="margin:10px 0 0 12px;padding-left:12px;border-left:3px solid #f0a30f">
+                                        <div class="c-head">
+                                            <strong>{{ $reply->name }}</strong>
+                                            <span class="muted">{{ $reply->email }}</span>
+                                            <span class="muted">{{ $reply->created_at->diffForHumans() }}</span>
+                                        </div>
+                                        <p class="c-text">{!! nl2br(e($reply->body)) !!}</p>
+                                    </div>
+                                @endforeach
+
+                                @if($who)
+                                    <details style="margin-top:10px">
+                                        <summary style="cursor:pointer;font-weight:600">Reply</summary>
+                                        <form method="POST" action="{{ route('comments.store', $blog->id) }}">
+                                            @csrf
+                                            <input type="hidden" name="parent_id" value="{{ $comment->id }}">
+                                            <textarea name="body" rows="3" maxlength="1500" required
+                                                    style="width:100%;margin:8px 0" placeholder="Write a reply…"></textarea>
+                                            <button type="submit" class="btn btn-amber">Post reply</button>
+                                        </form>
+                                    </details>
+                                @endif
                             </div>
                         </li>
                     @empty

@@ -38,14 +38,37 @@ class AdminBlogController extends Controller
         return view('admin.blogs.index', compact('blogs', 'q', 'status'));
     }
 
+    // public function approve(Blog $blog)
+    // {
+    //     $blog->update(['status' => 'published']);
+
+    //     Activity::log(
+    //         "Blog approved",
+    //         "Admin approved blog: {$blog->title}"
+    //     );
+
+    //     return back()->with('success', 'Blog approved');
+    // }
+
     public function approve(Blog $blog)
     {
-        $blog->update(['status' => 'published']);
+        if ($blog->status === 'published') return back();
+        $first = !$blog->published_at;
+        $blog->update(['status' => 'published', 'published_at' => $blog->published_at ?? now()]);
+        Activity::log('Blog approved', "Admin approved blog: {$blog->title}");
 
-        Activity::log(
-            "Blog approved",
-            "Admin approved blog: {$blog->title}"
-        );
+        dispatch(function () use ($blog, $first) {
+            $link = route('blog.show', $blog->slug);
+            rescue(fn () => Mail::to($blog->user->email)->send(new \App\Mail\NoticeMail(
+                'Your post is live', "\"{$blog->title}\" has been approved and published.", $link, 'View post')));
+
+            if (!$first) return;
+            foreach (\App\Models\Subscriber::whereNotNull('confirmed_at')->cursor() as $s) {
+                rescue(fn () => Mail::to($s->email)->send(new \App\Mail\NoticeMail(
+                    'New guide: ' . $blog->title, 'A new guide is up on Equipment.', $link, 'Read it',
+                    \Illuminate\Support\Facades\URL::signedRoute('unsubscribe', $s->id))));
+            }
+        })->afterResponse();
 
         return back()->with('success', 'Blog approved');
     }

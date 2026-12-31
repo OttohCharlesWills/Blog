@@ -37,15 +37,36 @@ class CommentController extends Controller
         return $back;
     }
 
+    // public function store(Request $request, Blog $blog)
+    // {
+    //     abort_unless($blog->allow_comments && $blog->status === 'published', 403);
+    //     $who = json_decode($request->cookie('commenter', ''), true);
+    //     abort_unless($who, 403);
+
+    //     $data = $request->validate(['body' => 'required|string|max:2000']);
+    //     $blog->guestComments()->create($data + $who);
+
+    //     return redirect(route('blog.show', $blog->slug) . '#comments');
+    // }
+
     public function store(Request $request, Blog $blog)
     {
         abort_unless($blog->allow_comments && $blog->status === 'published', 403);
         $who = json_decode($request->cookie('commenter', ''), true);
         abort_unless($who, 403);
 
-        $data = $request->validate(['body' => 'required|string|max:2000']);
+        $data = $request->validate([
+            'body' => 'required|string|max:1500',
+            'parent_id' => ['nullable', \Illuminate\Validation\Rule::exists('blog_comments', 'id')
+                ->where('blog_id', $blog->id)->whereNull('parent_id')],
+        ]);
         $blog->guestComments()->create($data + $who);
 
+        if ($blog->user && $blog->user->email !== $who['email']) {
+            rescue(fn () => \Illuminate\Support\Facades\Mail::to($blog->user->email)->send(new \App\Mail\NoticeMail(
+                'New comment on your post', "{$who['name']} wrote on \"{$blog->title}\":\n\n{$data['body']}",
+                route('blog.show', $blog->slug) . '#comments', 'View and reply')));
+        }
         return redirect(route('blog.show', $blog->slug) . '#comments');
     }
 

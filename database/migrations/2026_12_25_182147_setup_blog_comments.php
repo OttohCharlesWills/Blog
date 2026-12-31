@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string('email');
             $table->string('avatar', 500)->nullable();
             $table->text('body');
+            $table->foreignId('parent_id')->nullable()->constrained('blog_comments')->cascadeOnDelete();
             $table->timestamps();
         });
     }

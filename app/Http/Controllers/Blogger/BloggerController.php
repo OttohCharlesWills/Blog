@@ -37,52 +37,70 @@ class BloggerController extends Controller
         return view('bloggers.blogs.create');
     }
 
-    // public function store(Request $request)
-    // {
-    //         $request->validate([
-    //         'title' => 'required|string|max:255',
-    //         'content' => 'required',
-    //         'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-    //     ]);
 
-    //     $coverPath = null;
 
-    //     if ($request->hasFile('cover_image')) {
-    //         $uploadedFileUrl = Cloudinary::upload($request->file('cover_image')->getRealPath(), [
-    //             'folder' => 'blog_covers',
-    //             'overwrite' => true,
-    //             'resource_type' => 'image'
-    //         ])->getSecurePath();
+//     public function store(Request $request)
+// {
+//     $request->validate([
+//         'title' => 'required|string|max:255',
+//         'sub_title' => 'required|string|max:255',
+//         'content' => 'required',
+//         'excerpt' => 'nullable|string|max:600',
+//         'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+//     ]);
 
-    //         $coverPath = $uploadedFileUrl; // this is the full Cloudinary URL
-    //     }
+//     $coverPath = null;
 
-    //     $blog = Blog::create([
-    //         'user_id' => auth()->id(),
-    //         'title' => $request->title,
-    //         'slug' => Str::slug($request->title) . '-' . uniqid(),
-    //         'content' => $request->content,
-    //         'cover_image' => $coverPath,
-    //         'status' => 'pending',
-    //     ]);
+//     if ($request->hasFile('cover_image')) {
+//         $coverPath = Cloudinary::upload(
+//             $request->file('cover_image')->getRealPath(),
+//             [
+//                 'folder' => 'blog_covers',
+//                 'overwrite' => true,
+//                 'resource_type' => 'image'
+//             ]
+//         )->getSecurePath();
+//     }
 
-    //     // 🔥 ACTIVITY LOG
-    //     Activity::log(
-    //         'Blog Submitted',
-    //         auth()->user()->name . ' submitted a blog titled "' . $blog->title . '"'
-    //     );
+//     // 🔥 AUTO reading time (200 words per min)
+//     $wordCount = str_word_count(strip_tags($request->content));
+//     $timeRead = max(1, ceil($wordCount / 200));
 
-    //     return redirect()
-    //         ->route('blogger.bloggers.index')
-    //         ->with('success', 'Blog submitted for approval ✅');
-    // }
+//     $blog = Blog::create([
+//         'user_id' => auth()->id(),
+//         'title' => $request->title,
+//         'sub_title' => $request->sub_title,
+//         'slug' => Str::slug($request->title) . '-' . uniqid(),
+//         'content' => $request->content,
+//         'excerpt' => $request->excerpt ?? Str::limit(strip_tags($request->content), 150),
+//         'cover_image' => $coverPath,
+//         'time_read' => $timeRead,
+//         'status' => 'pending',
+//         'focus' => auth()->user()->focus,
+//     ]);
 
-    public function store(Request $request)
+//     // Send confirmation email
+//     Mail::to(auth()->user()->email)
+//         ->send(new BlogSubmittedMail($blog));
+
+//     Activity::log(
+//         'Blog Submitted',
+//         auth()->user()->name . ' submitted a blog titled "' . $blog->title . '"'
+//     );
+
+//     return redirect()
+//         ->route('blogger.bloggers.index')
+//         ->with('success', 'Blog submitted for approval ✅');
+// }
+
+public function store(Request $request)
 {
+    $draft = $request->input('action') === 'draft';
+
     $request->validate([
         'title' => 'required|string|max:255',
-        'sub_title' => 'required|string|max:255',
-        'content' => 'required',
+        'sub_title' => ($draft ? 'nullable' : 'required') . '|string|max:255',
+        'content' => $draft ? 'nullable' : 'required',
         'excerpt' => 'nullable|string|max:600',
         'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
     ]);
@@ -100,26 +118,38 @@ class BloggerController extends Controller
         )->getSecurePath();
     }
 
+    // A draft may have no content or sub title yet
+    $content = $request->content ?? '';
+
     // 🔥 AUTO reading time (200 words per min)
-    $wordCount = str_word_count(strip_tags($request->content));
+    $wordCount = str_word_count(strip_tags($content));
     $timeRead = max(1, ceil($wordCount / 200));
 
     $blog = Blog::create([
         'user_id' => auth()->id(),
         'title' => $request->title,
-        'sub_title' => $request->sub_title,
+        'sub_title' => $request->sub_title ?? '',
         'slug' => Str::slug($request->title) . '-' . uniqid(),
-        'content' => $request->content,
-        'excerpt' => $request->excerpt ?? Str::limit(strip_tags($request->content), 150),
+        'content' => $content,
+        'excerpt' => $request->excerpt ?? Str::limit(strip_tags($content), 150),
         'cover_image' => $coverPath,
         'time_read' => $timeRead,
-        'status' => 'pending',
+        'status' => $draft ? 'draft' : 'pending',
         'focus' => auth()->user()->focus,
     ]);
 
-    // Send confirmation email
-    Mail::to(auth()->user()->email)
-        ->send(new BlogSubmittedMail($blog));
+    // Drafts stop here: no emails to anyone
+    if ($draft) {
+        return redirect()
+            ->route('blogger.bloggers.index')
+            ->with('success', 'Draft saved 📝');
+    }
+
+    // Send confirmation email (a mail problem won't stop the submission)
+    rescue(fn () => Mail::to(auth()->user()->email)
+        ->send(new BlogSubmittedMail($blog)));
+
+    $this->notifyAdmins($blog, 'submitted a new blog');
 
     Activity::log(
         'Blog Submitted',

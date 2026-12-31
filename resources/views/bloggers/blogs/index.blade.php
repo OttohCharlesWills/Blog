@@ -4,6 +4,17 @@
 <div class="container">
     <h2>My Blogs</h2>
 
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+
+        {{-- The post was saved, so remove the autosaved copy --}}
+        <script>
+            Object.keys(localStorage)
+                .filter(k => k.startsWith('draft:{{ auth()->id() }}:'))
+                .forEach(k => localStorage.removeItem(k));
+        </script>
+    @endif
+
     <a href="{{ route('blogger.bloggers.create') }}" class="btn btn-primary mb-3">
         + New Blog
     </a>
@@ -22,13 +33,20 @@
                 <tr>
                     <td>{{ $blog->title }}</td>
                     <td>
-                        <span class="badge bg-warning text-dark">
+                        <span class="badge {{ match($blog->status) {
+                            'published' => 'bg-success',
+                            'pending'   => 'bg-warning text-dark',
+                            'revoked'   => 'bg-danger',
+                            default     => 'bg-secondary',
+                        } }}">
                             {{ ucfirst($blog->status) }}
                         </span>
                     </td>
                     <td>
                         <a href="{{ route('blogger.bloggers.edit', $blog) }}"
-                           class="btn btn-sm btn-warning">Edit</a>
+                           class="btn btn-sm btn-warning">
+                            {{ $blog->status === 'draft' ? 'Continue writing' : 'Edit' }}
+                        </a>
 
                         <form method="POST"
                               action="{{ route('blogger.bloggers.destroy', $blog) }}"

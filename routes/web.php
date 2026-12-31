@@ -48,6 +48,28 @@ Route::post('/editor/upload', [\App\Http\Controllers\EditorImageController::clas
     ->middleware(['auth', 'throttle:30,1'])
     ->name('editor.upload');
 
+// ROUTE FOR SUBSCRIBE AND AUTOSAVE
+Route::post('/subscribe', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate(['email' => 'required|email|max:255']);
+    $s = \App\Models\Subscriber::firstOrCreate($data);
+    if (!$s->confirmed_at) {
+        rescue(fn () => \Illuminate\Support\Facades\Mail::to($s->email)->send(new \App\Mail\NoticeMail(
+            'Confirm your subscription', 'Click below to get new guides by email.',
+            \Illuminate\Support\Facades\URL::signedRoute('subscribe.confirm', $s->id), 'Confirm')));
+    }
+    return back()->with('subscribed', 'Check your email to confirm.');
+})->middleware('throttle:3,1')->name('subscribe');
+
+Route::get('/subscribe/confirm/{subscriber}', function (\App\Models\Subscriber $subscriber) {
+    $subscriber->update(['confirmed_at' => now()]);
+    return 'Subscribed. Thank you!';
+})->middleware('signed')->name('subscribe.confirm');
+
+Route::get('/unsubscribe/{subscriber}', function (\App\Models\Subscriber $subscriber) {
+    $subscriber->delete();
+    return 'You have been unsubscribed.';
+})->middleware('signed')->name('unsubscribe'); 
+
 //ROUTE FOR ADMIN DASHBOARD
 
 Route::middleware(['auth'])
